@@ -1,0 +1,6 @@
+CC0 1.0
+Kenney https://kenney.nl/assets/racing-kit
+Kenney https://kenney.nl/assets/nature-kit
+Screaming Brain Studios https://opengameart.org/content/cloudy-skyboxes-0
+Panorama_Sky_04-512x512.png
+OBJ geometry triangulated, rescaled and recolored: rock_largeA, rock_largeD, rock_tallA, rock_tallG, rock_tallJ, plant_bushDetailed, flower_yellowA, flower_redB, lightPostLarge, pylon, tent

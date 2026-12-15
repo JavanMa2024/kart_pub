@@ -1,0 +1,96 @@
+{
+  "version": "1.0-pub",
+  "sky": "assets/images/sky.jpg",
+  "assets": [
+    {
+      "key": "kartBytes",
+      "url": "assets/models/kart-main.glb",
+      "type": "bin",
+      "bytes": 5523272
+    },
+    {
+      "key": "hy29.otter",
+      "url": "assets/models/kart-otter.glb",
+      "type": "bin",
+      "bytes": 4111200
+    },
+    {
+      "key": "hy29.bunny",
+      "url": "assets/models/kart-bunny.glb",
+      "type": "bin",
+      "bytes": 4865900
+    },
+    {
+      "key": "hy29.reef",
+      "url": "assets/models/kart-reef.glb",
+      "type": "bin",
+      "bytes": 4134532
+    },
+    {
+      "key": "hy29.comet",
+      "url": "assets/models/kart-comet.glb",
+      "type": "bin",
+      "bytes": 4936808
+    },
+    {
+      "key": "driverMeta",
+      "url": "assets/data/driver-meta.json",
+      "type": "json",
+      "bytes": 44
+    },
+    {
+      "key": "driverBin",
+      "url": "assets/models/driver.bin",
+      "type": "bin",
+      "bytes": 2182076
+    },
+    {
+      "key": "lighthouseBytes",
+      "url": "assets/models/lighthouse.glb",
+      "type": "bin",
+      "bytes": 723776
+    },
+    {
+      "key": "harborAssets.gate",
+      "url": "assets/models/harbor-gate.glb",
+      "type": "bin",
+      "bytes": 624344
+    },
+    {
+      "key": "harborAssets.palm",
+      "url": "assets/models/harbor-palm.glb",
+      "type": "bin",
+      "bytes": 704512
+    },
+    {
+      "key": "harborAssets.reef",
+      "url": "assets/models/harbor-reef.glb",
+      "type": "bin",
+      "bytes": 609596
+    },
+    {
+      "key": "harborAssets.sail",
+      "url": "assets/models/harbor-sail.glb",
+      "type": "bin",
+      "bytes": 523172
+    },
+    {
+      "key": "harborAssets.stall",
+      "url": "assets/models/harbor-stall.glb",
+      "type": "bin",
+      "bytes": 720132
+    },
+    {
+      "key": "harborAssets.stand",
+      "url": "assets/models/harbor-stand.glb",
+      "type": "bin",
+      "bytes": 639712
+    },
+    {
+      "key": "routeModels",
+      "url": "assets/data/route-models.json",
+      "type": "json",
+      "bytes": 120665
+    }
+  ]
+}

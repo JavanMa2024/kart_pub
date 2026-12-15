@@ -1,0 +1,259 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>橘风车队 · 灯塔湾</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2728%27 fill=%27%23ff7b24%27 stroke=%27%23fff5cc%27 stroke-width=%275%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2710%27 fill=%27%23fff5cc%27/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#062338;--sea:#103955;--mint:#58f5d2;--sun:#ffbc45;--line:#b1e8ff40;--glass:linear-gradient(126deg,#113f59f5,#071f37f5);--lift:0 8px 24px #021a3840,inset 0 1px #ffffff19;--r:18px}
+[hidden],#error:empty,#route:empty,#alert:empty{display:none!important}
+html,body{margin:0;overflow:hidden;width:100%;height:100%;font:750 16px Arial,"Microsoft YaHei",sans-serif;background:var(--ink);color:#fff;font-variant-numeric:tabular-nums;user-select:none}
+canvas{display:block}section,#stage{position:absolute;inset:0}
+button,kbd{font:inherit;color:inherit}
+button{cursor:pointer;background:#ffffff10;border:1px solid var(--line);border-radius:12px;padding:.75em;transition:background .16s,box-shadow .16s,translate .16s}
+button:hover{background:#ffffff24;translate:0 -2px}button:active{translate:0 1px}
+button:focus-visible{outline:3px solid white;outline-offset:2px}button:disabled{opacity:.65;cursor:wait}
+.deck,.driver,aside,#gauge,#bar,.result,#shot,#exitTour,#reward,#airHud,#route,#alert,#fly{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--lift)}
+#menu{display:flex;align-items:center;padding:0 0 6vh 4vw;background:linear-gradient(90deg,#05264173,transparent 58%),linear-gradient(transparent 80%,#05243e94)}
+.deck{width:clamp(350px,32vw,510px);padding:1.28em 1.36em 1em;font-size:clamp(12px,min(1.1vw,1.72vh),18px);position:relative;max-height:91vh;overflow:auto;scrollbar-width:thin;border-radius:26px}
+.brand,.rowLabel,.spec,.choices,.actions,footer,footer span,.driver,.slots,.nitro>div,aside,#reward{display:flex;align-items:center}
+.brand{color:var(--mint);font:bold italic .83em Arial;letter-spacing:.18em;gap:8px}
+.brand svg{width:3.2em;height:2em}
+.brand:after,.result i:after{content:'';width:4.5em;height:1.2em;margin-left:auto;background:repeating-linear-gradient(115deg,transparent 0 5px,var(--mint) 5px 10px);opacity:.6}
+h1,h2,p{margin:0}
+h1{font-size:2.4em;font-style:italic;letter-spacing:.055em;line-height:1.35;margin:.07em 0 .3em}
+.course{display:flex;align-items:center;justify-content:space-between;padding:.83em 1em;border-radius:13px;background:linear-gradient(90deg,#092740ed,#0a42669c),url(assets/images/bay-art.jpg) center 56%/cover;border:1px solid var(--line)}
+.course small,.rowLabel span,.result i{color:var(--mint);letter-spacing:.12em;font-size:.74em}
+.course h2{font-size:1.52em;margin-top:.06em}.spec{gap:.45em;font-size:.81em}
+.spec span{padding:.36em .56em;background:#071f37c4;border-radius:6px;white-space:nowrap}
+.rowLabel{margin:.98em 0 .52em;justify-content:space-between}
+.rowLabel span{font-size:.68em;opacity:.85}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:.69em}
+.choices button{padding:0 0 .42em;position:relative;overflow:hidden;font-size:.93em}
+.choices i{display:block;background:#e7ecf0 center 13%/88% auto no-repeat;height:clamp(48px,8.6vh,112px);margin-bottom:.4em}
+.choices .auto{background:#e7e5e2 center/contain no-repeat}
+.choices small{display:block;color:#bad4e5;font-size:.82em;margin-top:.15em}
+.choices button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:var(--ink);box-shadow:0 0 0 2px var(--mint)}
+.choices [aria-pressed=true] small{color:#15586a}
+.choices [aria-pressed=true]:after{position:absolute;content:'✓';top:4px;right:4px;color:var(--ink);background:var(--mint);width:1.52em;line-height:1.52;border-radius:50%}
+#level,#replay{font-size:.9em;width:100%}#level{margin:1em 0 .75em;padding:.56em}#level[aria-pressed=true]{color:var(--sun)}
+.actions{gap:.68em}#start,#resume{color:var(--ink);background:linear-gradient(110deg,#ffdb70,#ff9e38);border:0;box-shadow:0 3px #db6a24;font-size:1.12em;font-weight:900}
+#start{flex:1}#resume,#home{min-width:40%;margin:0 3%}#tour{padding:.87em 1.25em}
+#replay{border:0;color:#bcd9e9;background:none;padding:.96em 0 0}#replay:hover{color:white}
+.driver{position:absolute;right:5%;bottom:13%;gap:1em;padding:.9em 1.6em .9em 1.05em;font-size:clamp(15px,1.4vw,24px)}
+.driver b{font:italic 1000 2em Arial;color:var(--mint);border-right:1px solid var(--line);padding-right:.44em}
+.driver small{display:block;color:#c0deee;font-size:.72em;margin-top:.25em}
+footer{position:absolute;bottom:0;left:0;width:100%;height:6.5vh;justify-content:center;background:#062338df;gap:2.2vw;font-size:clamp(11px,1vw,17px)}
+footer span{gap:.5em}kbd{border:1px solid var(--line);border-bottom-width:2px;color:var(--mint);padding:.2em .45em;border-radius:5px}
+#hud{pointer-events:none;font-size:clamp(12px,1.13vw,22px)}
+#hud:before,#hud:after{content:'';position:absolute;inset:0;transition:box-shadow .15s}
+#hud.boosting:before{box-shadow:inset 0 0 7vw #38e7fa73}
+#hud.blocked:after{box-shadow:inset 0 0 6vw #57ffdeaf}#hud.hit:after{box-shadow:inset 0 0 7vw #ff4257a1}
+aside,#bar,#map,#gauge,#route,#alert,#airHud,#call,#shot,#exitTour,#reward,#fly{position:absolute}
+aside{left:2.6%;top:4%;padding:.62em 1em;gap:1.1em}
+.rank{display:flex;align-items:baseline;gap:.45em}
+#place{font:italic 1000 3.75em/1 Arial;color:var(--sun)}
+.rank em{color:#c4e2ee}.timer{border-left:1px solid var(--line);padding-left:1em;min-width:9em}
+#lap,#time,#best{display:block}#lap{font-size:.82em;color:var(--mint);letter-spacing:.1em}
+#time{font:900 1.56em Arial;margin:.08em 0}#best{color:#bad5e4}
+#map{right:2.6%;top:4%;width:min(16vw,30vh);filter:drop-shadow(0 3px 4px #03253ea6)}
+#gauge{bottom:4%;right:2.6%;width:min(15vw,28vh);aspect-ratio:20/14;text-align:center}
+#gauge svg{position:absolute;inset:4% 5%;width:90%;fill:none;stroke-width:9;stroke-linecap:round}
+#rpm{stroke:var(--mint)}#speed{position:absolute;inset:34% 0 0;font:italic 1000 min(4vw,7.5vh)/1 Arial}#speed small{display:block;font-size:.22em;color:var(--mint);letter-spacing:.12em;margin-top:.38em}
+#bar{left:2.6%;bottom:4%;width:clamp(268px,24vw,458px);padding:.85em}
+.slots{gap:.55em}.slots>div{flex:1;background:#ffffff0e;border:1px solid var(--line);border-radius:9px;padding:.74em 0;text-align:center;white-space:nowrap;font-size:.9em}
+#stash.held{border-color:currentColor;background:#032439}
+#tide{font-size:.92em;margin:.08em 0 .72em;color:var(--mint)}#tide.off{color:#c4d9ee}
+.nitro>div{margin:.78em 0 .38em;font-size:.8em;justify-content:space-between;color:#d0e4ed}.nitro b{color:var(--sun);font-style:italic;letter-spacing:.06em}
+#meter{height:.68em;border-radius:20px;background:#ffffff24;position:relative;overflow:hidden}
+#meter:after{content:'';position:absolute;left:50%;height:100%;border-left:3px solid var(--ink)}#fill{height:100%}
+#alert,#route,#shot,#call,#reward{left:50%;transform:translateX(-50%);white-space:nowrap}
+#alert,#route,#shot,#airHud{padding:.65em 1.25em}
+#alert{top:4%}#route{top:11%;color:var(--mint)}#shot{bottom:6%}#exitTour{left:3%;top:4%}
+#call{top:20%;font-size:2.2em;font-style:italic;text-shadow:0 3px 0 #082948,0 0 10px #082948}
+#airHud{top:44%;left:74%;color:var(--mint)}#altitude{font-size:1.5em;color:white}
+#reward{top:29%;padding:.7em 1.2em;gap:.9em;border-width:2px;font-size:clamp(14px,1.26vw,23px);pointer-events:none;animation:arrive .24s ease-out}
+#rewardIcon,#fly{font:1000 2.2em/1 Arial}#rewardDesc{display:block;color:#d4eaf5;margin-top:.26em;font-size:.82em}
+#fly{opacity:0;left:calc(50% - 28px);top:calc(43% - 28px);height:56px;width:56px;line-height:54px;text-align:center;pointer-events:none}
+@keyframes arrive{from{opacity:0;translate:0 16px}}
+#panel{display:grid;place-items:center;background:#041e3499;backdrop-filter:blur(6px);z-index:4}
+.result{width:min(460px,92vw);text-align:center;padding:clamp(16px,3vh,34px);max-height:95vh;overflow:auto}
+.result i{display:flex;align-items:center}.result h2{font-size:clamp(20px,2.2vw,34px);margin:.84em 0 .58em}
+#summary{background:#ffffff0c;border-radius:12px;padding:.85em;line-height:1.87;margin-bottom:1.2em;color:#d6ebf6}
+#error,#diagnostics{position:fixed;z-index:9;top:4px;left:50%;transform:translateX(-50%);background:var(--ink);padding:7px;font-size:13px}
+#error{background:#a72445}
+@media(max-height:760px){.deck{padding:1em 1.16em}.brand{position:absolute;right:1.5em;top:1.7em}.brand:after{display:none}.choices small{display:inline;margin-left:.3em}.choices i{height:8.3vh}.rowLabel{margin:.72em 0 .43em}.course{padding:.56em .84em}}
+@media(max-height:600px){footer,.course,.rowLabel span{display:none}#menu{padding-bottom:0}.deck{max-height:98vh}.choices small{display:none}.choices i{height:9vh}#reward{top:31%}}
+@media(max-width:850px){.deck{width:min(350px,91vw)}footer{gap:1vw}footer span:nth-last-child(-n+3){display:none}.driver{font-size:14px}#bar,aside{scale:.8;transform-origin:bottom left}aside{transform-origin:top left}#alert,#route{font-size:11px}}
+@media(orientation:portrait){#menu{justify-content:center;padding-left:0}.driver,footer{display:none}.deck{max-height:96vh}#reward{top:32%}#map{width:24vw}#gauge{width:26vw}#speed{font-size:7vw}#route{top:17%}#alert{top:12%}#call{top:24%}#bar{scale:.72}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Citrus trip · menu, atlas and live garage */
+:root{--ink:#372921;--sun:#ffbb35;--mint:#ffdc7e;--glass:linear-gradient(160deg,#443c39f5,#221f26f2);--line:#ffedd58c;--cream:#fff2d9;--orange:#ed681a;--r:1.1em;--lift:0 4px 0 #6f34224f,0 8px 18px #3b241f40}
+button{font-weight:900;cursor:pointer}button:disabled{cursor:default;translate:none;filter:saturate(.4)}
+button:focus-visible{outline:3px solid #01a9be;outline-offset:3px}
+#menu{background:linear-gradient(90deg,#ffeda458,transparent 52%),linear-gradient(0deg,#01233952,transparent 25%);padding-left:4vw}
+#inspect31{position:absolute;inset:0 0 7% 38%;cursor:grab;touch-action:none}#inspect31:active{cursor:grabbing}
+#menu .deck{z-index:1;background:linear-gradient(150deg,#fffdf6f7,#ffeed5f2);border:3px solid #fff9e9;box-shadow:0 6px 0 #b06838,0 14px 38px #3821135e;color:var(--ink);font-size:clamp(12px,min(1.12vw,1.81vh),19px);width:clamp(348px,min(35vw,58vh),575px);padding:0 .95em .68em;overflow:auto;max-height:90vh;scrollbar-width:thin;border-radius:1.75em}
+.deck .brand{display:none}
+.deck h1{margin:0 -.43em .14em;aspect-ratio:4.82;background:url(assets/images/sunset-logo.jpg) left top/100% auto no-repeat;font-size:2.2em;text-indent:-200vw;overflow:hidden;white-space:nowrap;border-radius:.65em .65em .22em .22em}
+.rowLabel{font-size:.94em;margin:.58em 0 .4em;color:#a04417;padding-left:.54em;position:relative;isolation:isolate}
+.rowLabel:before{position:absolute;content:'';left:0;z-index:-1;width:6em;height:1.6em;background:linear-gradient(#ffeda5,#ffbf43);border:1px solid #fff9e2;box-shadow:0 2px 2px #7c35032e;border-radius:40px}
+.rowLabel span{font:900 .76em Arial;color:#7c5640;letter-spacing:.13em}
+.choices{gap:.68em}
+.choices button{font-size:.92em;color:#47322b;padding:0 0 .35em;background:#fffdf8;box-shadow:0 2px 2px #75513136;border:1px solid #cab59d}
+.choices button:hover,.charts button:hover{box-shadow:0 0 0 2px #ffb54a}
+.choices button[aria-pressed=true],.charts [aria-pressed=true]{border-color:white;background-color:#ffdb83;box-shadow:0 0 0 .19em #ff781f,0 4px 6px #f26c2850;color:#7e330f}
+.choices i{height:clamp(44px,8.1vh,120px);margin-bottom:.26em}
+.choices small,.choices [aria-pressed=true] small{display:inline;margin-left:.28em;color:#795541;font-size:.81em}
+.choices button[aria-pressed=true]:after{color:white;background:linear-gradient(#ff9c20,#f35c10);border:1px solid #fff8e1}
+.choices:first-of-type{margin-top:.56em}
+#garage .choices:nth-child(2){border-radius:1.15em;background:var(--glass);padding:.47em .67em;gap:.6em}
+#garage .choices:nth-child(2) button{background:transparent;border:0;box-shadow:none;color:white;overflow:visible;display:flex;align-items:center;flex-direction:column;padding:0 0 .12em}
+#garage .choices:nth-child(2) button small{display:none}
+#garage .choices:nth-child(2) button[aria-pressed=true]{color:#ffda73}
+#garage .choices:nth-child(2) button[aria-pressed=true]:after{top:0;right:10%}
+.choices .portrait{border-radius:50%;height:clamp(39px,7.5vh,110px);aspect-ratio:1;background-position:center 9%;background-size:136%;border:2px solid #fff;box-shadow:0 2px 0 #15151568}
+.choices [aria-pressed=true] .portrait{border-color:#ffdc70;box-shadow:0 0 0 2px var(--orange)}
+.choices .auto{background-size:contain}
+#level{background:var(--glass);color:#fff8df;border:0;padding:.53em;margin:.98em 0 .32em;font-size:.9em;letter-spacing:.04em}
+#level[aria-pressed=true]{color:#ffce58}
+#routeName{color:#875736;font-size:.88em;letter-spacing:.025em}
+.charts{display:grid;grid-template-columns:repeat(4,1fr);gap:.47em;margin:.59em 0 .83em}
+.charts button{position:relative;height:clamp(54px,8.8vh,128px);padding:0;overflow:hidden;background-position:center 58%;background-size:cover;border:2px solid white;box-shadow:0 2px 4px #63351f41;color:white;font-size:.88em}
+.charts button span{position:absolute;left:0;bottom:0;width:100%;background:linear-gradient(transparent,#201a18e0);color:white;padding-top:1.2em;padding-bottom:.34em;text-shadow:0 1px 2px black}
+.charts small{position:absolute;right:0;top:0;border-radius:0 0 0 7px;background:#262a35cc;color:#fff1cc;padding:.24em .42em;font-size:.76em}
+#start,#resume,#backToBay{background:linear-gradient(#ffe78b,#ffb82c 64%,#ff9225);color:#93360a;box-shadow:0 4px #ca581c,0 6px 10px #863a1138,inset 0 0 0 2px #fff9c9;border-radius:80px;font-weight:1000;text-shadow:0 1px #fff9}
+#start{font-size:1.5em;letter-spacing:.1em;padding:.48em .65em}
+#start:hover:not(:disabled),#resume:hover,#backToBay:hover{filter:brightness(1.08)}
+.extras{display:flex;margin-top:.74em}
+.extras #tour,.extras #replay{flex:1;color:#79503a;padding:.28em;background:none;border:0;font-size:.88em}
+.extras #tour{border-radius:0;border-right:1px dashed #cfb48a}
+.options{position:absolute;top:4%;right:4%;display:flex;gap:.6em;font-size:clamp(12px,1vw,18px)}
+.options button{padding:.65em 1.16em;background:var(--glass);box-shadow:var(--lift);border:2px solid #fff6d7;border-radius:40px}
+#driverInfo{border:3px solid white;background:var(--cream);color:#753a1b;transform:rotate(-3deg);padding:.8em 1.25em;pointer-events:none}
+#driverInfo small{color:#6c5141}#driverInfo b{color:#ec6214;border-color:#dca67d}
+#driverInfo:after{content:'左右拖动看车';font-size:.68em;position:absolute;bottom:-2.5em;right:.7em;padding:.3em .95em;border-radius:22px;background:#362922cc;color:white}
+#menu footer{background:#2d2724e8}kbd{border-color:#ffe69373}
+#postcard{position:absolute;right:5%;top:15%;width:50vw;height:66vh;max-height:42vw;transform:rotate(1deg);border:.65em solid #fffaef;box-shadow:0 12px 38px #1d2b475e;background-size:cover;background-position:center 53%;border-radius:1em;overflow:hidden}
+#postcard div{position:absolute;inset:auto 0 0;padding:14% 5% 4%;background:linear-gradient(transparent,#05182aee);font-size:clamp(13px,1.2vw,23px)}
+#postcard h2{font-size:2.4em;margin:.1em 0}#postcard b{color:#ffdc8d}#backToBay{position:absolute;right:5%;bottom:9%;font-size:.88em}
+@media(max-height:690px){.deck h1{aspect-ratio:5.3}#menu .deck{max-height:91vh;width:clamp(312px,32vw,370px)}.rowLabel{font-size:12px}.choices i,.choices .portrait{height:6.7vh}.charts button{height:8.3vh}.choices small{display:none}#start{padding:.35em}.options{top:2%}}
+@media(max-height:575px){#menu .deck{max-height:96vh}.deck h1{display:none}.deck:before{content:'橘风车队';display:block;text-align:center;font-size:1.55em;color:#d95312;padding:.3em 0;font-style:italic}.rowLabel{display:none}.choices,.charts{margin-top:.62em}.extras{margin-top:.5em}}
+@media(orientation:portrait){#menu .deck{width:min(92vw,460px);max-height:85vh}#menu{padding:8vh 0 0}.options{top:1vh;right:4vw}#postcard{z-index:3;top:17%;width:90vw;max-height:65vh;transform:none}#postcard div{padding-bottom:6em}#backToBay{bottom:5%;left:6%}}
+
+#track1{background-position:center 44%}
+#track2{background-position:center 48%}
+#track3{background-position:center 50%}
+#postcard{background-position:center 46%}
+/* Citrus trip · race */
+#hud aside,#bar,#gauge,#map,#airHud,#route:not(:empty),#alert,#shot,#reward,#exitTour{border:2px solid #fff2ce;box-shadow:0 3px 0 #70432980,0 7px 16px #35252145}
+#hud aside{padding:.48em .75em .48em .48em;gap:.8em}
+.rank{background:linear-gradient(#fff6e2,#ffe3ad);color:#59372a;padding:.38em .86em;border-radius:.78em;gap:.24em}
+.rank em{color:#815440;font:900 1.28em Arial}
+#place{font-size:3.2em;color:#fa7611;text-shadow:0 2px white}
+#hud .timer{border:0;padding-left:0;min-width:8em}#time{font-size:1.42em}#best{color:#ffebce}
+#map{background:#2c2826c7;border-radius:1.28em;filter:none;padding:.18em}
+#gauge{background:radial-gradient(ellipse at 50% 100%,#ffebc1 5%,#fff8e7 75%,#edc484 100%);border:5px solid #48372f;border-radius:50% 50% 23% 23%/74% 74% 26% 26%;box-shadow:0 0 0 3px #fff6dd,0 6px 0 2px #663d264d}
+#gauge path:first-child{stroke:#bf9475}#gauge path:last-child{stroke:#81654e;stroke-width:2}#rpm{stroke:#ff7919}
+#speed{color:#482e22}#speed small{color:#a6602d}
+#bar{background:var(--glass);padding:.68em .85em}
+#meter{height:.95em;background:#fff5d6;box-shadow:inset 0 2px 4px #360e0b77}
+#fill{background:linear-gradient(#ffde68,#ff9321)!important}
+#meter:after{border-color:#564335}
+#tide{margin:0 0 .6em}#tide.off,.nitro>div{color:#ffefdb}
+#stash.held{background:#362626;box-shadow:inset 0 0 8px #fff1ba25}
+#stash.rejected{animation:slotBump .23s ease-in-out 2}
+@keyframes slotBump{25%{translate:-4px}75%{translate:4px}}
+#call{color:#fffce6;text-shadow:0 3px #c45311,0 0 6px #7c3914;-webkit-text-stroke:.025em #983e0a}
+#reward{top:auto;bottom:calc(4% + 10em);left:2.6%;transform:none;background:var(--glass);font-size:clamp(13px,1.1vw,21px);padding:.54em 1em;gap:.7em;border-radius:60px}
+#rewardIcon{border:2px solid currentColor;border-radius:50%;width:1.24em;text-align:center;line-height:1.12}
+#rewardDesc{color:#fff3d9}
+#fly{z-index:3}
+#lights{position:absolute;top:5%;left:50%;translate:-50% 0;display:grid;justify-items:center;gap:.45em;font-size:clamp(13px,min(1.55vw,2.7vh),28px);z-index:2}
+#lights>div{display:flex;background:linear-gradient(#615143,#221c1c);border:.16em solid #fff3d5;border-radius:4em;gap:.56em;padding:.45em .56em;box-shadow:0 .25em 0 #6c3916,.1em .5em .8em #30212966}
+#lights i{width:2.45em;height:2.45em;background:#292327;border-radius:50%;box-shadow:inset 0 .24em .3em #180e08,0 1px #aa9b86;display:grid;place-items:center}
+#lights i:not([class=""]){background:radial-gradient(circle at 41% 31%,#fff9cf 0%,currentColor 31%,currentColor 67%,#241409);box-shadow:0 0 1em currentColor,inset 0 0 0 .14em #ffffff8f}
+#lights i.red{color:#fc3a20}#lights i.amber{color:#ffad00}#lights i.go{color:#16e68b}
+#lights i:after{font:1000 1.5em Arial;color:#fffef5;text-shadow:0 2px #60341880}
+#lights .red:after{content:'−'}#lights .amber:after{content:'!'}#lights .go:after{content:'↑'}
+#signalText{border:2px solid #fff2d0;border-radius:30px;background:#33251eea;padding:.26em 1.04em;white-space:nowrap;color:#fff7e9}
+.rankBadge{position:absolute;translate:-50% -100%;width:1.67em;height:1.54em;display:grid;place-items:center;font:1000 italic clamp(18px,1.52vw,26px) Arial;color:#593013;border-radius:.31em;border:.1em solid #fffaea;filter:drop-shadow(0 .12em .09em #49240b85);text-shadow:0 1px 1px #fff7ce}
+.rankBadge.p1{background:linear-gradient(#fff6a6,#ffb226);border-radius:47%}
+.rankBadge.p2{background:linear-gradient(#fff,#aeccdc);color:#1a455e}
+.rankBadge.p3{background:linear-gradient(#ffdbb6,#e6966e);border-radius:.62em .13em}
+.rankBadge.mine:after{content:'';position:absolute;top:100%;border:solid transparent .32em;border-top:.38em solid white}
+#panel{background:#42322399}
+.result{background:linear-gradient(145deg,#fffcf2,#ffe8c3);border:4px solid #fffdf2;box-shadow:0 6px #b46735,0 20px 42px #18294468;color:#573320;width:min(520px,92vw)}
+.result i,.result i:after{color:#ac501b}.result h2{color:#b7430d;font-weight:1000;letter-spacing:.03em}
+#summary{background:#fff7e6;color:#71412c;border:1px solid #dbb991}
+#home{background:#47372f;color:white;border-radius:35px}#lineup{display:flex;flex-direction:column;gap:6px;margin-bottom:1em}
+#lineup span{display:flex;align-items:center;gap:1em;padding:.42em 1em;border:2px solid white;border-radius:.9em;background:#ffd979}
+#lineup span:nth-child(2){background:#d7e8ef}#lineup span:last-child{background:#f5c7a5}
+#lineup b{font:1000 italic 1.28em Arial;background:#fff9e8;border-radius:50%;width:1.6em;line-height:1.6}
+@media(max-width:850px){#lights{font-size:11px}#reward{bottom:calc(4% + 8.8em)}#gauge{min-width:108px}}
+@media(orientation:portrait){#lights{top:17%}#signalText{font-size:12px}#reward{bottom:calc(4% + 8em)}#gauge{right:3vw}#call{font-size:1.4em}}
+
+#controls31{position:absolute;bottom:4%;left:50%;translate:-50% 0;display:flex;align-items:center;gap:1.1em;width:min(620px,84vw);border:2px solid white;background:var(--glass);padding:.58em 1em;border-radius:3em;box-shadow:var(--lift)}
+#controls31 button{border-radius:2em;background:#fff6e3;color:#773d14;font-size:.9em;padding:.54em 1.25em}
+#controls31 #hold31{background:linear-gradient(#ffe970,#ff9c0c)}
+#tourLine{height:9px;border-radius:12px;background:#fff4d8;flex:1;overflow:hidden}#tourFill{height:100%;background:#ff9726}
+#shot{bottom:auto;top:5%;background:var(--glass);border-radius:30px}
+#exitTour{background:#fff1d8;color:#85451a}
+#lineup .driverPic{background-size:135%;background-position:center 8%;border:2px solid white;border-radius:50%;height:2.65em;width:2.65em}
+.d0{background-image:url(assets/images/card-driver.jpg)}.d1{background-image:url(assets/images/card-otter.jpg)}.d2{background-image:url(assets/images/card-bunny.jpg)}
+#lineup span{padding:.2em .7em;gap:.7em}#lineup small{margin-left:auto;color:#6e4426}
+#hud .places{position:absolute;inset:0;z-index:1}
+#call{top:15.5%}
+@media(max-width:750px){#shot{top:15%;font-size:.78em}#exitTour{font-size:.84em}#controls31{font-size:.78em}}
+#tide,#defence{background-image:linear-gradient(90deg,#fed971,#ff9424);background-position:left bottom;background-repeat:no-repeat;padding-bottom:.45em}
+#defence{background-image:linear-gradient(90deg,#59ebe3,#5bc3ff)}
+#lights i:not([class]){background:#292327}
+#hud aside,#map,#bar{z-index:2}
+@media(max-width:1150px){.rankBadge{font-size:17px}#hud #call{font-size:1.7em}}
+@media(max-height:600px){#lights{font-size:11px}#map{width:min(14vw,27vh)}}
+
+#webLoader{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#1b6a8d,#0a2b44 65%,#061b2d);color:#fff8e8;transition:opacity .38s ease}
+#webLoader.done{opacity:0;pointer-events:none}
+.wl-card{width:min(440px,88vw);padding:28px 26px 24px;border-radius:24px;background:linear-gradient(155deg,#fffdf6f5,#ffeed5f2);color:#4b2b18;border:3px solid #fff9e9;box-shadow:0 8px 0 #b06838,0 18px 42px #02142480;text-align:center}
+.wl-badge{display:inline-block;padding:4px 12px;border-radius:99px;background:linear-gradient(#ffeda5,#ffbf43);color:#983e0a;font:900 12px Arial;letter-spacing:.14em;margin-bottom:8px}
+.wl-card h2{margin:4px 0 6px;font-size:28px;font-style:italic;color:#c94d12;letter-spacing:.05em}
+.wl-msg{font-size:15px;font-weight:700;color:#6c3e24;margin:10px 0 14px}
+.wl-bar{height:14px;border-radius:99px;background:#ebd8bd;overflow:hidden;box-shadow:inset 0 2px 4px #6b3b1f38;border:2px solid #fff7e2}
+#wlFill{height:100%;width:2%;border-radius:99px;background:linear-gradient(90deg,#ffd85c,#ff8c1a);transition:width .12s linear}
+.wl-meta{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:13px;color:#86593e}
+#wlPct{font:900 15px Arial;color:#d65514}
+#wlRetry{margin-top:16px;padding:10px 26px;border-radius:99px;border:0;background:linear-gradient(#ffe78b,#ff9225);color:#8a3008;font:900 15px Arial,"Microsoft YaHei",sans-serif;box-shadow:0 3px #c65319;cursor:pointer}
+</style>
+﻿<div id="webLoader" role="status" aria-live="polite"><div class="wl-card"><span class="wl-badge">ORANGE WIND · WEB PLAYTEST</span><h2>橘风车队 · 灯塔湾</h2><div id="wlMsg" class="wl-msg">正在准备资源…</div><div class="wl-bar"><div id="wlFill"></div></div><div class="wl-meta"><span id="wlSub">请使用支持 WebGL 2 的桌面浏览器</span><span id="wlPct">0%</span></div><button id="wlRetry" hidden>重新加载</button></div></div>
+<div id="diagnostics" hidden></div><div id="stage"></div>
+<section id="menu">
+ <div class="deck">
+  <div class="brand"><svg width="47" height="32" viewBox="0 0 47 32" aria-hidden="true"><path fill="#ffbe28" d="M0 7h21l-3 5H5zM5 15h13l-3 5H9z"/><circle cx="31" cy="17" r="13" stroke="white" stroke-width="3" fill="#ff752a"/><path stroke="#fff6cc" stroke-width="1.7" d="M20 17h22M25 7l12 20M37 7L25 27"/><path d="M32 5Q37-3 46 2Q41 9 32 5" fill="#47efbe"/></svg> ORANGE WIND</div>
+  <h1>橘风车队</h1>
+  <div id="garage">
+ <div class="rowLabel">选择车手 <span>01 / DRIVER</span></div><div class="choices" aria-label="车手"><button id="pilot0"><i aria-hidden="true" class="portrait" style="background-image:url(assets/images/card-driver.jpg)"></i>阿栗<small>小熊猫</small></button><button id="pilot1"><i aria-hidden="true" class="portrait" style="background-image:url(assets/images/card-otter.jpg)"></i>泡芙<small>海獭</small></button><button id="pilot2"><i aria-hidden="true" class="portrait" style="background-image:url(assets/images/card-bunny.jpg)"></i>小霜<small>雪兔</small></button></div>
+ <div class="rowLabel">选择赛车 <span>02 / KART</span></div><div class="choices" aria-label="赛车"><button id="kart0"><i aria-hidden="true" class="auto" style="background-image:url(assets/images/card-kart.jpg)"></i>橘子汽水号<small>均衡</small></button><button id="kart1"><i aria-hidden="true" class="auto" style="background-image:url(assets/images/card-reef.jpg)"></i>海豚逐浪号<small>灵巧</small></button><button id="kart2"><i aria-hidden="true" class="auto" style="background-image:url(assets/images/card-comet.jpg)"></i>紫电彗星号<small>极速</small></button></div>
+ </div>
+ <button id="level" aria-pressed="false">比赛难度　　标准　　 ⇄</button>
+  <div class="rowLabel chartLabel">选择赛道 <span id="routeName">灯塔湾　·　三人赛</span></div><div class="charts"><button id="track0" aria-pressed="true" aria-label="灯塔湾 可比赛" style="background-image:url(assets/images/chart0.jpg)"><span>灯塔湾</span></button><button id="track1" aria-pressed="false" aria-label="霜松湖 仅预告" style="background-image:url(assets/images/chart1.jpg)"><span>霜松湖</span><small>预告</small></button><button id="track2" aria-pressed="false" aria-label="霓虹港 仅预告" style="background-image:url(assets/images/chart2.jpg)"><span>霓虹港</span><small>预告</small></button><button id="track3" aria-pressed="false" aria-label="落日峡谷 仅预告" style="background-image:url(assets/images/chart3.jpg)"><span>落日峡谷</span><small>预告</small></button></div><div class="actions"><button id="start" disabled>加载赛道中…</button></div><div class="extras"><button id="tour">▷　自动试跑</button><button id="replay">↻　飞跃回放</button></div>
+ </div>
+ <div id="inspect31" title="左右拖动查看赛车"></div><div class="options"><button id="filter31"></button><button id="sound31"></button></div>
+ <div id="postcard" hidden><div><b>地图预告　/　仅供预览</b><h2 id="mapName"></h2><p id="mapDesc"></p><button id="backToBay">← 返回灯塔湾</button></div></div>
+ <div class="driver" id="driverInfo"><b id="driverNo">01</b><div><span id="driverName">阿栗</span><small id="kartName">橘子汽水号</small></div></div>
+ <footer><span><kbd>↑ ↓ ← →</kbd>驾驶</span><span><kbd>SHIFT</kbd>漂移</span><span><kbd>空格</kbd>喷射</span><span><kbd>X</kbd>潮汐泡泡</span><span><kbd>E</kbd>道具</span><span><kbd>Q</kbd>反弹</span><span><kbd>F</kbd>空中特技</span><span><kbd>ESC</kbd>暂停</span></footer>
+</section>
+<section id="hud" hidden>
+ <div class="places"><b id="badge0" hidden></b><b id="badge1" hidden></b><b id="badge2" hidden></b></div>
+ <div id="lights" hidden><div><i id="lamp0"></i><i id="lamp1"></i><i id="lamp2"></i></div><b id="signalText"></b></div>
+ <aside><div class="rank"><strong id="place"></strong><em> / 3</em></div><div class="timer"><i id="lap"></i><b id="time"></b><small id="best"></small></div></aside>
+ <canvas id="map" width="330" height="245"></canvas>
+ <div id="gauge"><svg viewBox="0 0 200 130"><path d="M12 112A88 88 0 0 1 188 112" pathLength="100" stroke="#ffffff3d"/><path id="rpm" d="M12 112A88 88 0 0 1 188 112" pathLength="100" stroke="#ffcb32"/><path d="M24 112A76 76 0 0 1 176 112" pathLength="100" stroke="white" stroke-width="5" stroke-dasharray=".55 4.39"/></svg><b id="speed"></b></div>
+ <div id="alert"></div><div id="route"></div>
+ <div id="bar">
+  <div id="tide"></div><div class="slots"><div id="stash"></div><div id="defence"></div></div>
+  <div class="nitro"><div><b>BOOST</b><span id="hint"></span></div><div id="meter"><div id="fill"></div></div></div>
+ </div>
+ <div id="airHud" hidden><small id="hang"></small><div id="altitude"></div></div>
+ <b id="call"></b>
+</section>
+<section id="panel" hidden><div class="result"><i>橘风车队　 /　 灯塔湾　·　三人赛</i><h2 id="title"></h2><div id="lineup" hidden></div><p id="summary"></p><button id="resume"></button><button id="home">返回主菜单</button></div></section>
+<div id="fly" aria-hidden="true"></div><div id="reward" hidden role="status"><b id="rewardIcon"></b><div><b id="rewardTitle"></b><small id="rewardDesc"></small></div></div><div id="shot" hidden></div><div id="controls31" hidden><button id="again31">↻ 重播</button><div id="tourLine"><div id="tourFill"></div></div><button id="hold31">暂停</button></div><button id="exitTour" hidden>退出试跑　ESC</button><div id="error"></div>
+
+<script>window.onerror=(m)=>document.getElementById('error').textContent='启动异常，请用支持 WebGL 2 的 Chrome 或 Edge 打开完整游戏目录。'+m</script>
+<script src="package/three.js"></script><script src="src/kart-model.js"></script><script src="src/driver-model.js"></script><script src="src/harbor.js"></script><script src="src/bay.js"></script><script src="src/efx_pack_bundle.js"></script><script src="src/efx_runtime.js"></script><script src="src/loader.js"></script></html>
