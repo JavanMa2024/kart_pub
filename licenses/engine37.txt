@@ -1,0 +1,5 @@
+﻿Racing car engine sound loops — domasx2, loop_0.wav
+https://opengameart.org/content/racing-car-engine-sound-loops
+https://opengameart.org/sites/default/files/loop_0.wav
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Modified for Lighthouse Bay with high-pass and low-pass filtering, aligned crossfade, gain normalization and dynamic playback.

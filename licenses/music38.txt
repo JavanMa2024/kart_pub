@@ -1,0 +1,6 @@
+﻿Sky Blue Street — MintoDog, 165 BPM
+https://opengameart.org/node/170985
+https://opengameart.org/sites/default/files/sky_blue_street_bpm165_0.ogg
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Embedded Ogg Vorbis, looped in Web Audio. Playback accelerates on the final lap.
+Boost and exhaust effects are generated locally.

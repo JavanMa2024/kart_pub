@@ -1,5 +1,5 @@
 {
-  "version": "1.0-pub",
+  "version": "39-web",
   "sky": "assets/images/sky.jpg",
   "assets": [
     {
@@ -91,6 +91,18 @@
       "url": "assets/data/route-models.json",
       "type": "json",
       "bytes": 120665
+    },
+    {
+      "key": "menuData39",
+      "url": "assets/audio/menu39.wav",
+      "type": "bin",
+      "bytes": 6826712
+    },
+    {
+      "key": "scoreData38",
+      "url": "assets/audio/race38.ogg",
+      "type": "bin",
+      "bytes": 3396762
     }
   ]
 }

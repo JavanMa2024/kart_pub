@@ -85,7 +85,7 @@
     }
 
     try {
-      setStatus(2, '正在获取资源清单…', '首次加载约 20–30 MB，加载后可本地缓存');
+      setStatus(2, '正在获取资源清单…', '首次加载后可本地缓存');
       const manifestRes = await fetch('assets/manifest.json', { cache: 'no-cache' });
       if (!manifestRes.ok) throw new Error('无法读取资源清单 assets/manifest.json');
       const manifest = await manifestRes.json();
@@ -122,6 +122,8 @@
 
       setStatus(93, '正在构建 3D 赛车与灯塔湾场景…', '即将进入车库');
 
+      window.menuData39 = results.menuData39;
+      window.scoreData38 = results.scoreData38;
       window.kartBytes = results['kartBytes'];
       window.hy29 = {
         otter: results['hy29.otter'],

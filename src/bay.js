@@ -1,15 +1,15 @@
 /* Fixed-seed coastal scenery. All static props use the track's instance batches. */
-window.buildBay=function({headland,island,finishCoast,harbor,T,scene,at,L,box,mesh,tube,low,rnd,white,dark,gold,orange,aqua}){
+window.buildBay=function({panes=[],headland,island,finishCoast,harbor,T,scene,at,L,box,mesh,tube,low,rnd,white,dark,gold,orange,aqua}){
  const {PI:pi,sin,cos,abs}=Math
 ﻿ const panorama=new T.TextureLoader().load(window.routeKit.sky,()=>{})
  panorama.colorSpace=T.SRGBColorSpace;panorama.wrapS=T.RepeatWrapping
  const sky=new T.Mesh(new T.SphereGeometry(490,72,48),new T.ShaderMaterial({
- side:T.BackSide,depthWrite:false,uniforms:{cloudMap:{value:panorama}},
+ side:T.BackSide,depthWrite:false,uniforms:{night:{value:0},cloudMap:{value:panorama},skySun:{value:new T.Vector3(.77,.39,.57)}},
  vertexShader:`
  varying vec2 st; varying vec3 eyeRay;
  void main(){st=uv;eyeRay=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
  `,fragmentShader:`
- uniform sampler2D cloudMap;
+ uniform sampler2D cloudMap; uniform vec3 skySun; uniform float night;
  varying vec2 st; varying vec3 eyeRay;
  void main(){
  float y=max(0.,st.y-.5);
@@ -18,9 +18,20 @@ window.buildBay=function({headland,island,finishCoast,harbor,T,scene,at,L,box,me
  vec3 blue=mix(vec3(.18,.66,1.),vec3(.035,.3,.89),smoothstep(.0,.25,y));
  vec3 cloud=mix(blue,vec3(1.,.99,.955),light);
  vec3 rgb=mix(vec3(.65,.91,1.),mix(cloud,photo,.32),smoothstep(.0,.061,y));
- float sunDot=max(0.,dot(normalize(eyeRay),normalize(vec3(.77,.39,.57))));
+ float sunDot=max(0.,dot(normalize(eyeRay),normalize(skySun)));
  rgb=mix(vec3(.68,.814,.926),rgb,smoothstep(.0,.056,y));
  rgb+=vec3(1.,.74,.38)*( .24*pow(sunDot,12.)+.68*pow(sunDot,180.)+1.4*pow(sunDot,3200.));
+ if(night>.5){
+   vec3 viewRay=normalize(eyeRay);
+   float skyHeight=smoothstep(.0,.45,viewRay.y);
+   rgb=mix(vec3(.058,.087,.21),vec3(.004,.008,.048),skyHeight);
+   rgb+=vec3(.055,.032,.105)*light*(.45+.55*skyHeight);
+   float lunar=clamp(dot(viewRay,normalize(vec3(.64,.32,.7))),0.,1.);
+   rgb+=vec3(.48,.68,1.)*(pow(lunar,58.)*.36+smoothstep(.9985,.9989,lunar)*2.4);
+   vec2 grid=st*vec2(640.,320.);
+   float star=fract(sin(dot(floor(grid),vec2(57.17,133.31)))*43758.545);
+   rgb+=vec3(.73,.86,1.)*smoothstep(.989,1.,star)*(1.-smoothstep(.0,.21,length(fract(grid)-.5)))*skyHeight;
+ }
  gl_FragColor=vec4(rgb,1.);
  #include <colorspace_fragment>
  }`}))
@@ -29,11 +40,11 @@ window.buildBay=function({headland,island,finishCoast,harbor,T,scene,at,L,box,me
 
  sky.renderOrder=-2;scene.add(sky)
  const sea=new T.Mesh(new T.PlaneGeometry(950,950),new T.ShaderMaterial({
- uniforms:{time:{value:0}},vertexShader:`
+ uniforms:{night:sky.material.uniforms.night,time:{value:0},skySun:sky.material.uniforms.skySun},vertexShader:`
  varying vec3 world;
  void main(){world=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);}
  `,fragmentShader:`
- uniform float time;
+ uniform float time; uniform vec3 skySun; uniform float night;
  varying vec3 world;
  void main(){
  vec2 p=world.xz;
@@ -45,12 +56,12 @@ window.buildBay=function({headland,island,finishCoast,harbor,T,scene,at,L,box,me
  c+=vec3(.012,.04,.035)*swell;
  vec3 sight=normalize(cameraPosition-world);
  vec3 n=normalize(vec3(.087*sin(p.x*1.55+time*1.47+swell),1.,.12*cos(p.y*2.25-time+h*.45)));
- float spec=pow(max(0.,dot(reflect(-sight,n),normalize(vec3(.77,.39,.57)))),65.);
+ float spec=pow(max(0.,dot(reflect(-sight,n),normalize(skySun))),65.);
  float fresnel=pow(1.-max(sight.y,0.),4.);
  c=mix(c,vec3(.12,.61,.88),.37*fresnel);
  c+=vec3(1.,.95,.72)*spec*(1.-smoothstep(40.,105.,d));
  c+=vec3(.55,.64,.62)*smoothstep(1.65,1.99,h)*(1.-smoothstep(35.,110.,d));
- gl_FragColor=vec4(mix(c,vec3(.68,.814,.926),smoothstep(100.,245.,d)),1.);
+ gl_FragColor=vec4(mix(c*mix(vec3(1.),vec3(.09,.115,.28),night),mix(vec3(.68,.814,.926),vec3(.043,.062,.15),night),smoothstep(100.,245.,d)),1.);
  #include <colorspace_fragment>
  }`}))
  sea.rotation.x=-pi/2;sea.position.y=-2.8;scene.add(sea)
@@ -91,7 +102,7 @@ window.buildBay=function({headland,island,finishCoast,harbor,T,scene,at,L,box,me
      const X=x+4.5*d,Z=z+dz
      box(null,trim,X,y,Z,.24,2.3,2.06)
      box(null,navy,X+.14*d,y,Z,.11,1.98,1.73)
-     box(null,slate,X+.206*d,y+.36,Z,.06,1.07,1.59)
+     box(null,slate,X+.206*d,y+.36,Z,.06,1.07,1.59);panes.push([X+.206*d,y+.36,Z,d])
      box(null,trim,X+.25*d,y,Z,.09,2,.1)
      box(null,trim,X+.25*d,y+.15,Z,.09,.1,1.78)
      rounded(t,X+.3*d,y-1.12,Z,.65,.22,2.28)
@@ -102,7 +113,7 @@ window.buildBay=function({headland,island,finishCoast,harbor,T,scene,at,L,box,me
     rounded(wall,X-1.3,y,Z, .36,3.16,.81)
     box(null,trim,X,y,Z,2.22,2.89,.28)
     box(null,door?t:navy,X,y,Z-.18,1.93,2.63,.15)
-    box(null,door?navy:slate,X,y+.41,Z-.27,1.7,1.43,.1)
+    box(null,door?navy:slate,X,y+.41,Z-.27,1.7,1.43,.1);panes.push([X,y+.41,Z-.27,0])
     box(null,trim,X,y+.39,Z-.37,.115,1.62,.15)
     box(null,trim,X,y-.32,Z-.37,1.96,.12,.16)
     if(door){

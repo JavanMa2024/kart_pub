@@ -1,0 +1,199 @@
+/* Kart adaptation of the M12 runtime components. */
+/* Shared enamel, rim and chequers on the original controls. */
+:root{
+  --gp-blue:linear-gradient(173deg,#4b91f5,#1844ac 32%,#092572 69%,#173c94);
+  --gp-deep:linear-gradient(155deg,#1d50bfef,#05194bec 68%,#103790f5);
+  --gp-gold:linear-gradient(#fffc99,#ffe329 32%,#ffb310 86%,#ff8a00);
+  --gp-rim:0 0 0 2px #102963,0 4px #071b50,0 8px 16px #02103f5e,inset 0 2px #ffffff60,inset 0 -3px #08207060;
+  --gp-check:conic-gradient(#fff 25%,transparent 0 50%,#fff 0 75%,transparent 0) 0 0/1.08em 1.08em;
+  --gp-unit:clamp(10px,min(1.11vw,1.91vh),24px)
+}
+body{font-family:"Microsoft YaHei UI","Microsoft YaHei",Arial,sans-serif}
+body button:focus-visible{outline:3px solid #72faff;outline-offset:4px}
+body .m12-btn:hover,body .m12-item button:hover{translate:none}
+body .m12-btn{white-space:nowrap}
+body .m12-keyhint{font:900 .78em Arial;border-width:1.5px;letter-spacing:.04em;opacity:.9}
+#menu{background:linear-gradient(90deg,#031950bc,#09297065 27%,transparent 48%),linear-gradient(0deg,#061943b8,transparent 28%);padding:0 0 6vh 3vw}
+#menu .deck{display:flex;flex-direction:column;justify-content:center;max-height:none;overflow:visible;gap:0;background:none;border:0;box-shadow:none;color:white;font-size:var(--gp-unit);width:30em;padding:0}
+#menu .deck::before,#menu .deck h1,#menu .brand{display:none}
+#menu .m12-title{position:relative;width:84%;align-self:flex-start;border-width:.23em;border-radius:2.2em .86em;font-size:inherit;transform:skew(-10deg) rotate(-3deg);margin:0 0 1.9em 2.2em;isolation:isolate}
+#menu .m12-title-inner{padding:.55em 1.6em .6em 6.8em}
+#menu .m12-title-canvas{width:8.6em;left:-2.4em;top:-1em;z-index:1}
+#menu .m12-title-top{font:italic 1000 3.15em/1.14 "Microsoft YaHei UI",sans-serif;letter-spacing:.035em;gap:.04em;-webkit-text-stroke:.034em;white-space:nowrap}
+#menu .m12-title-sub{text-shadow:0 .06em #7fb3ff,0 .12em #071946}
+#menu .m12-title-main{text-shadow:0 .06em #ef7800,0 .12em #071946}
+#menu .m12-title-kicker{font:italic 1000 .93em Arial;letter-spacing:.14em;padding:.54em .2em 0 0;color:white}
+#menu .m12-title-status{letter-spacing:.04em}
+#menu .m12-title:after{content:"";position:absolute;inset:0 0 0 auto;width:4em;z-index:-1;background:var(--gp-check);opacity:.46;border-radius:0 .7em 2em 0;mask-image:linear-gradient(240deg,black,transparent 75%)}
+#menu #garage{display:contents}
+#menu .m12-garage{font-size:inherit;margin-bottom:1.15em}
+#menu #level.m12-rule{display:flex;order:5;margin:0;font-size:1em;padding:.52em;background:var(--gp-blue);border:2px solid #d0edff;box-shadow:var(--gp-rim)}
+#menu #level.m12-rule[aria-pressed=true]{color:#ffdb19}
+#menu .race-launch{position:absolute;bottom:10.4%;right:3.8%;width:24em;font-size:var(--gp-unit);z-index:3}
+#menu .race-launch #start{color:#09235b;text-shadow:none;background:var(--gp-gold);box-shadow:0 0 0 2px #923b05,0 .26em #d15800,0 .5em 1em #01143d5c,inset 0 2px white,inset 0 -.16em #ff9800;border:.15em solid #fff;border-radius:1.31em .59em;letter-spacing:.06em;font-size:1.63em;padding:.5em .5em;min-height:0}
+#menu #start .m12-btn-label{font:italic 1000 1.12em "Microsoft YaHei",sans-serif;-webkit-text-stroke:.025em}
+#menu #start .m12-keyhint{font-size:.56em}
+#menu #start .m12-btn-chev{font-size:1.2em}
+#menu .race-launch .extras{margin:1.18em 0 0;gap:1em}
+#menu .extras button.m12-btn{padding:.53em;background:var(--gp-blue);color:#fff;border:.14em solid white;font-size:1em;border-radius:1em .5em;min-height:0;box-shadow:var(--gp-rim)}
+#menu .extras .m12-btn-label{font-size:1em}
+#menu .extras .m12-btn-index{color:#ffe826}
+#menu #raceDriver{position:absolute;left:41%;bottom:12.6%;font-size:calc(1.13 * var(--gp-unit));pointer-events:none}
+#menu #raceDriver:after{content:'左右拖动看车';position:absolute;right:1.1em;bottom:-2.25em;background:#041344aa;font-size:.72em;padding:.3em .95em;border-radius:22px;color:white}
+#menu #postcard{top:15%;height:53vh;right:4%;border:.25em solid white;box-shadow:var(--gp-rim);transform:none;z-index:3}
+#menu #backToBay{color:var(--ink);background:var(--gp-gold);border:2px solid white;box-shadow:var(--gp-rim);text-shadow:none;border-radius:1em .5em}
+#menu footer{height:6.4vh;background:linear-gradient(90deg,#07133df7,#102b6df5,#07133df7);border-top:2px solid #699cdb;gap:2.25vw;font-size:clamp(11px,1vw,18px);color:white}
+#menu kbd{color:#ffeb55;background:#061744;border:1px solid #8dbeff;border-bottom-width:3px;border-radius:.43em;padding:.18em .51em}
+/* Live HUD */
+#hud{--edge:clamp(10px,2.4vh,46px);--u:clamp(9px,min(1.1vw,1.88vh),26px);font-size:var(--u)}
+#hud aside,#hud #bar,#hud #map{position:absolute;border:0;box-shadow:none;background:none;margin:0;padding:0;scale:1;transform:none;z-index:2}
+#hud aside{top:var(--edge);left:var(--edge);width:18.7em;display:flex;align-items:flex-start;flex-direction:column;gap:0;font-size:inherit}
+#hud .m12-widget{font-size:inherit;pointer-events:none;position:relative}
+#hud .m12-rank{width:100%;margin-top:-.55em}
+#hud .m12-lap{width:66%;margin:-.48em 0 0 1.1em}
+#hud .m12-clock{width:80%;margin:-.2em 0 0 .7em;height:auto;filter:drop-shadow(0 4px 3px #07164170)}
+#hud #best,#hud #hint,#hud #signalText{display:block;border-radius:1.25em .52em;background:var(--gp-deep);color:white;border:1.5px solid #b8e3ff;box-shadow:0 2px 0 #091e5f,0 4px 7px #00204669;text-shadow:0 1px #06163d;text-align:center;font-weight:900;line-height:1.25;padding:.33em .95em;white-space:nowrap}
+#hud #best{margin:0 0 0 1.8em;font-size:.9em}
+#hud #map{position:absolute;top:var(--edge);right:var(--edge);left:auto;width:18em;height:auto;filter:drop-shadow(0 .23em .2em #011d6094);border-radius:0}
+#hud .m12-speed{position:absolute;right:var(--edge);bottom:var(--edge);width:21em;z-index:2}
+#hud.boosting .m12-speed,#hud.boosting .m12-boost{filter:drop-shadow(0 0 .8em #31efff)}
+#hud .race-nitro{position:absolute;left:50%;translate:-50% 0;bottom:var(--edge);width:31em;display:grid;justify-items:center;z-index:2}
+#hud .m12-boost{width:100%}
+#hud #hint{color:#fcf4b2;font-size:1em;letter-spacing:.02em;transform:skew(-6deg)}
+#hud #bar{left:var(--edge);bottom:var(--edge);width:18em;display:grid;justify-items:center;gap:0}
+#hud .m12-live-slots{pointer-events:auto;grid-template-columns:repeat(2,minmax(0,1fr))}
+#hud #tide{background-color:#062265ec;border:.12em solid #d7eeff;border-radius:1em .42em;padding:.42em .24em;transform:skew(-5deg);text-align:center;font-size:.89em;box-shadow:0 .15em 0 #071e46,0 .36em .5em #0314354a}
+#hud #tide{width:100%;background-color:#103994ee;color:#ffea31;margin:.6em 0 .1em;background-image:linear-gradient(90deg,#ffaa00,#ffe221);font-size:1em;pointer-events:auto;cursor:pointer}
+#hud #tide.off{color:#edf8ff}
+#hud .places .rankBadge{color:#102565;border:2px solid white;box-shadow:0 .17em 0 #112566,0 .3em .45em #02185462;border-radius:.59em .22em;transform:skew(-6deg);text-shadow:0 1px #ffffff96}
+#hud .places .p1{background:var(--gp-gold)}
+#hud .places .p2{background:linear-gradient(#ffffff,#9bc3ff)}
+#hud .places .p3{background:linear-gradient(#ffd8a0,#ff8034)}
+#hud #lights{top:3.4%;gap:.25em;font-size:inherit}
+#hud #lights>div{width:19em;aspect-ratio:300/98;background:none;border:0;box-shadow:none;padding:0;position:relative;filter:drop-shadow(0 4px 3px #03154180)}
+#hud #signalText{font-size:1.15em;color:#ffed57}
+#hud #call{color:#fffcc1;text-shadow:0 .08em #f57707,0 .15em #083184,0 0 .25em #061648;-webkit-text-stroke:.026em #153579}
+#hud #airHud,#hud #alert,#hud #route:not(:empty),#reward,#fly,body #shot{border:2px solid white;background:var(--gp-blue);color:white;box-shadow:var(--gp-rim);border-radius:1.4em .66em}
+#hud #route:not(:empty){top:11.4%;color:#fff19b}
+#hud:has(#lights:not([hidden])) #route{visibility:hidden}
+#hud #alert{background:linear-gradient(#ff7b20,#dd3042)}
+body #reward{left:3%;bottom:31%;background:var(--gp-deep)}
+body #rewardDesc{color:#c9ebff}
+/* Control layers stay out of the 3D viewport until invoked. */
+body #webLoader{background:radial-gradient(ellipse at 64% 24%,#2686f7,#12389d 50%,#061844)}
+body #webLoader .wl-card,#fxPanel[role=region]{background:var(--gp-deep);color:white;border:3px solid #fff;border-radius:2em .94em;box-shadow:var(--gp-rim)}
+body #webLoader .wl-badge,body #webLoader .wl-msg,body #webLoader h2,body #webLoader .wl-meta{color:white}
+body #webLoader #wlFill{background:var(--gp-gold)}
+body #prismModes,#menu .options #sound31,body #controls31,#prismWipe button{
+  background:var(--gp-blue);border:2px solid white;box-shadow:var(--gp-rim);
+  border-radius:1.5em .62em;color:#fff
+}
+body #prismModes{transform:skew(-6deg);font-size:clamp(11px,1.01vw,19px);right:3.6vw}
+body #prismModes.garage{right:calc(4% + 7.59em)}
+body #prismModes button{border-radius:1em .45em;color:white}
+body #prismModes [aria-pressed=true],body #prismModes [aria-pressed=true]:hover,#fxPanel #skyButtons button[aria-pressed=true]{
+  color:#092457;background:var(--gp-gold);box-shadow:inset 0 1px white,inset 0 -2px #ff9000
+}
+body #prismModes #fxSettings{color:#ffe143;padding-left:1em}
+#menu .options{padding-top:0}
+#menu .options #sound31{transform:skew(-6deg);padding:.83em .96em;white-space:nowrap}
+#prismWipe button{border-radius:2em;background:var(--gp-blue)}
+#fxPanel[role=region]{padding:15px 18px;background:linear-gradient(160deg,#164996fa,#071e5bfa 70%);color:white}
+#fxPanel[role=region] header span{background:var(--gp-gold);color:#062055;border-radius:.55em .24em;padding:.12em .45em}
+#fxPanel #skyButtons button{background:#174db2;border:1px solid #b6e3ff;border-radius:.74em .32em}
+#fxPanel #weatherRows input{accent-color:#ffdb19}
+#fxPanel #weatherRows output{color:#ffea53}
+#fxPanel[role=region] small{color:#bfdeff}
+body #shot{font-size:clamp(11px,1.05vw,19px);top:4%;pointer-events:none}
+body #exitTour.m12-btn{color:white;background:var(--gp-blue);font-size:clamp(11px,1.04vw,18px);border:2px solid white;box-shadow:var(--gp-rim);padding:.66em 1em;min-height:0}
+body #exitTour .m12-btn-label{font-size:1em}
+body #controls31{width:min(640px,76vw);border-radius:1.68em .8em;padding:.68em 1em;gap:1.1em}
+body #controls31 button.m12-btn{color:white;background:var(--gp-blue);border-radius:1.17em .58em;border:2px solid white;padding:.43em 1em;min-height:0;box-shadow:var(--gp-rim)}
+body #controls31 #hold31.m12-btn{color:#0a225c;background:var(--gp-gold)}
+#controls31 .m12-btn-label{font-size:1em}
+#controls31 #tourLine{height:.73em;background:#061842;box-shadow:0 1px #91caff,inset 0 2px #0008}
+#controls31 #tourFill{background:linear-gradient(#c7ffff,#0df,#1689f9);border-radius:1em}
+body #panel{background:linear-gradient(135deg,#031343a1,#0d398574);backdrop-filter:blur(5px);z-index:6}
+#panel .m12-race-panel{position:relative;width:min(34em,92vw);font-size:clamp(13px,1.2vw,20px)}
+#panel #resume{background:var(--gold);color:var(--ink);box-shadow:var(--gp-rim);text-shadow:none}
+#panel #home{background:var(--navy);box-shadow:var(--gp-rim);border-radius:1.2em .65em}
+#panel[data-finish=true] .m12-race-panel{font-size:clamp(12px,min(1.2vw,1.96vh),20px)}
+#menu #raceDriver{z-index:2}
+#hud #tide:empty{visibility:hidden}
+#hud .race-messages{position:absolute;top:var(--edge);left:50%;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:.68em;z-index:2}
+#hud .race-messages :is(#alert,#route,#call){position:relative;inset:auto;transform:none;translate:0;margin:0;white-space:nowrap}
+#hud .race-messages :is(#alert,#route){padding:.48em 1.15em}
+#hud .race-messages #call{font-size:1.9em;-webkit-text-stroke:.015em #182e6a}
+#hud #call:empty,#hud:has(#lights:not([hidden])) .race-messages{display:none}
+body #prismModes,body #exitTour.m12-btn,body #shot,#menu .options{top:3.5vh}
+#prismModes button:hover,#menu .options button:hover{translate:0}
+@media(max-width:1100px){
+  body #shot{top:12%}
+  #menu #raceDriver{left:39%}
+  #menu footer{gap:1.6vw}
+}
+@media(max-height:600px) and (orientation:landscape){
+  #menu{padding-bottom:0}
+  #menu .race-launch{bottom:5%}
+  #menu #raceDriver{bottom:8%}
+  #hud{--u:min(1.19vw,2.06vh)}
+  #hud .m12-widget{font-size:inherit}
+  #hud #lights{font-size:var(--u)}
+  #hud #reward{bottom:32%}
+  body #controls31{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:480px){
+  :root{--gp-unit:clamp(7px,min(1.12vw,2.1vh),10px)}
+  #menu #raceDriver{display:none}
+  #menu #postcard{top:19%;height:49vh}
+  #menu #postcard h2{font-size:1.3em}
+  #menu #postcard div{padding:8% 3% 2%;font-size:10px}
+  #menu #backToBay{min-height:0;padding:4px}
+  #menu #backToBay .m12-btn-label{font-size:11px}
+  #menu #backToBay .m12-keyhint{display:none}
+  #hud .m12-speed{width:20em}
+  #menu .options,body #prismModes{font-size:10px}
+  #menu .options #sound31{padding:.59em .75em}
+  body #prismModes.garage{right:calc(4% + 6.7em)}
+}
+@media(orientation:portrait){
+  #menu{padding:4.9em 0 2em;overflow-y:auto;display:flex;flex-direction:column;justify-content:safe center;gap:1.4em;background:linear-gradient(#071c4790,transparent 40%,#061339bb);font-size:clamp(10px,min(2.82vw,1.62vh),19px)}
+  #menu .deck{font-size:inherit;flex:none}
+  #menu .race-launch{position:relative;right:auto;bottom:auto;width:29em;font-size:inherit;flex:none}
+  #menu #raceDriver{display:none}
+  #menu .options{top:1.55vh;left:3vw;right:auto;font-size:11px}
+  #menu .options #sound31{padding:.68em .75em}
+  body #prismModes.garage{right:3vw;top:1.55vh}
+  body #prismModes button{padding:.55em .54em}
+  #menu #postcard{position:fixed;inset:20% 4% auto;height:58vh;width:92vw;max-height:none;z-index:5;box-shadow:0 0 0 100vmax #001446aa}
+  #menu #postcard div{padding-bottom:6.5em}
+  #menu #backToBay{bottom:6%}
+  body #controls31{width:92%;font-size:12px;gap:.72em}
+  body #controls31 button.m12-btn,body #exitTour.m12-btn{padding:.45em .78em}
+  body #shot{top:10.5%}
+  body #exitTour .m12-keyhint{display:none}
+  #hud{--u:clamp(8px,2.28vw,19px);--edge:3vw}
+  #hud .race-messages{top:20%}
+  #hud .race-messages #route,#hud .race-messages #alert{font-size:1.26em}
+  #hud #lights{top:21%}
+  #hud #bar,#hud .m12-speed{bottom:calc(var(--edge) + 6.4em)}
+  #hud #bar{width:19em}
+  #hud .race-nitro{display:flex;align-items:center;gap:1em;width:94vw}
+  #hud .m12-boost{width:61%;flex-shrink:0}
+  #hud #hint{font-size:1.13em;white-space:normal;flex:1;padding:.5em}
+  body #reward{bottom:auto;left:50%;translate:-50% 0;top:31%;font-size:12px}
+  #hud #airHud{left:auto;right:3vw}
+  #prismWipe button{top:32%}
+  body:has(#menu:not([hidden])) #prismWipe button{top:9%}
+  #panel .m12-race-panel{padding:1.35em 1em}
+  #panel .m12-btn .m12-btn-chev{display:none}
+}
+@media(max-width:360px){#menu .options #sound31{font-size:9px}body #prismModes button{padding:.51em .33em}#hud{--u:2.28vw}}
+#menu .options #atmosphere{display:flex;gap:.12em;padding:.25em;align-items:center;border:2px solid white;border-radius:1.4em .65em;box-shadow:var(--gp-rim);background:var(--gp-blue);transform:skew(-6deg)}
+#menu #atmosphere button{display:flex;align-items:center;white-space:nowrap;gap:.38em;font-weight:900;line-height:1.2;font-size:1em;padding:.58em .96em;box-shadow:none;outline-offset:2px;color:white;background:transparent;border:0;border-radius:1em .48em}
+#menu #atmosphere svg{width:1.22em;height:1.22em;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round}
+#menu #atmosphere button:hover{background:#ffffff24;translate:0}
+#menu #atmosphere button[aria-pressed=true]{background:var(--gp-gold);color:#092457;box-shadow:inset 0 1px white,inset 0 -2px #ff9000}
+@media(max-width:850px){#menu #atmosphere button{padding:.43em .65em}#menu .options{gap:.55em}}
+@media(orientation:portrait){#menu .options{right:3vw;justify-content:space-between}}
+@media(max-width:430px){#menu #atmosphere button{padding:.5em .56em;font-size:10px}#menu #atmosphere svg{display:none}}
