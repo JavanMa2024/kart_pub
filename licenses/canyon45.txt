@@ -1,0 +1,9 @@
+Sunset Canyon / 落日峡谷
+Kenney — Nature Kit, CC0 1.0, https://kenney.nl/assets/nature-kit
+cactus_short, cactus_tall, flower_yellowA, flower_redB, plant_bushDetailed, rock_tallA, rock_tallD, rock_tallG, rock_tallJ.
+Kenney — Racing Kit 2.0, CC0 1.0, https://kenney.nl/assets/racing-kit
+pitsOffice, pitsOfficeCorner, pitsOfficeRoof. Recolored and assembled as oasis race stations. See racing.txt.
+Rescaled and recolored. The original license is included in nature.txt.
+Shared race gate, grandstand, market stall, palm tree and rock cluster from Lighthouse Bay.
+Sandstone arch and hot air balloon models in landmarks45.js are generated via Seedream and Tencent HY 3D using chart3 as reference, processed with retopTest.
+The canyon terrain, drift zones and route are original to this course.

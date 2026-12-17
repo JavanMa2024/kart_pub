@@ -7,7 +7,14 @@ window.makeScore38=function(c,master){
  const tracks={}
  let current=''
  function decode(name,data){
-  c.decodeAudioData(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength)).then(b=>{tracks[name]=b}).catch(e=>console.warn('Music',name,e))
+  if(!data)return
+  if(typeof data==='string'&&data.startsWith('assets/')){
+   fetch(data,{cache:'default'}).then(r=>r.arrayBuffer()).then(buf=>c.decodeAudioData(buf)).then(b=>{tracks[name]=b}).catch(e=>console.warn('Music',name,e))
+   return
+  }
+  const raw=atob(data),bytes=new Uint8Array(raw.length)
+  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
+  c.decodeAudioData(bytes.buffer).then(b=>{tracks[name]=b}).catch(e=>console.warn('Music',name,e))
  }
  if(window.menuData39)decode('menu',window.menuData39)
  decode('race',window.scoreData38)

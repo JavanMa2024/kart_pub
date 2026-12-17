@@ -6,7 +6,7 @@ window.decodeGameData=function(encoded){
  return bytes
 }
 // Offline reader for our packed single-material GLB primitives.
-window.readPackedMeshes=function(T,encoded){
+window.readPackedMeshes=function(T,encoded,deriveTangents=false){
  const bytes=window.decodeGameData(encoded),view=new DataView(bytes.buffer)
  const end=20+view.getUint32(12,true),doc=JSON.parse(new TextDecoder().decode(bytes.subarray(20,end)))
  function attr(i,size){
@@ -29,8 +29,8 @@ window.readPackedMeshes=function(T,encoded){
    return map
   }
   const opts={map:tex(mat.baseColorTexture,true),roughness:mat.roughnessFactor??1,metalness:mat.metallicFactor??1}
-  if(p.attributes.TANGENT!=null&&doc.materials[p.material].normalTexture){
-   geom.setAttribute('tangent',attr(p.attributes.TANGENT,4))
+  if((deriveTangents||p.attributes.TANGENT!=null)&&doc.materials[p.material].normalTexture){
+   if(p.attributes.TANGENT!=null)geom.setAttribute('tangent',attr(p.attributes.TANGENT,4))
    opts.normalMap=tex(doc.materials[p.material].normalTexture)
    if(mat.metallicRoughnessTexture)opts.metalnessMap=opts.roughnessMap=tex(mat.metallicRoughnessTexture)
   }

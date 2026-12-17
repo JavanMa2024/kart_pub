@@ -409,7 +409,7 @@ var KartUI = (function(exports) {
 		},
 		lap(c, o) {
 			enamel(c, "M32 8H188Q200 8 191 23L176 47Q173 52 161 52H18Q6 52 13 41Z", 7, 52);
-			lettering(c, "LAP " + (o.lap ?? 2) + "/" + (o.laps ?? 3), 99, 40, 27, 131);
+			lettering(c, (window.Canyon45?.active?"STAGE ":"LAP ") + (o.lap ?? 2) + "/" + (o.laps ?? 3), 99, 40, 27, 131);
 		},
 		clock(c, o) {
 			enamel(c, "M30 12H271Q293 12 282 35L267 65Q263 77 247 77H21Q6 77 12 57Z", 12, 77);
@@ -1026,7 +1026,7 @@ var KartUI = (function(exports) {
 		return widget(o, "boost", "氮气存量");
 	}
 	function createLapTag(o) {
-		return widget(o, "lap", "当前圈数");
+		return widget(o, "lap", (window.Canyon45?.active?"当前赛段":"当前圈数"));
 	}
 	function createStartLights(o) {
 		return widget({
@@ -1038,7 +1038,7 @@ var KartUI = (function(exports) {
 		return widget({
 			time: "--:--.--",
 			...o
-		}, "clock", "本圈用时");
+		}, "clock", (window.Canyon45?.active?"累计用时":"本圈用时"));
 	}
 	function createItemSlots(opts) {
 		const { el, life, connect } = make(opts, "widget m12-item");
@@ -1439,7 +1439,7 @@ var KartUI = (function(exports) {
 	});
 	button("tour", "自动试跑", { indexNum: "▶" });
 	button("replay", "飞跃回放", { indexNum: "↻" });
-	button("backToBay", "返回灯塔湾", {
+	button("backToBay", window.Canyon45?.active?"返回落日峡谷":window.Frost40?.active?"返回霜松湖":"返回灯塔湾", {
 		variant: "primary",
 		keyHint: "ESC"
 	});
@@ -1454,14 +1454,17 @@ var KartUI = (function(exports) {
 			"kart",
 			"track"
 		][i];
-		const items = Array.from(grid.children, (b, id) => ({
+		const items = Array.from(grid.children, (b, position) => {
+			const id = i === 2 ? Number(b.id.slice(5)) : position;
+			return {
 			id,
 			controlId: b.id,
-			availability: i === 2 && id ? "preview" : "available",
+			availability: i === 2 && id === 2 ? "preview" : "available",
 			label: b.querySelector("span")?.textContent || [...b.childNodes].find((n) => n.nodeType === 3)?.textContent.trim(),
-			meta: b.querySelector("small")?.textContent,
+			meta: i===2&&id!==2 ? (id===3?"峡谷拉力":id?"冰面穿旗":"飞跃连招") : b.querySelector("small")?.textContent,
 			media: (b.querySelector("i") || b).style.backgroundImage.slice(5, -2)
-		}));
+		};
+		});
 		const select = (id) => handlers[variant]?.(id);
 		selectors[variant] = createGarageSelector({
 			root: fragment(),
@@ -1510,10 +1513,10 @@ var KartUI = (function(exports) {
 			info
 		});
 	}
-	function track(i, name, preview) {
+	function track(i, name, preview, goal) {
 		selectors.track.update({
 			selectedId: i,
-			code: name + "　·　" + (preview ? "地图预告" : "三人赛")
+			code: name + "　·　" + (preview ? "地图预告" : goal)
 		});
 		plate.update({ hidden: preview });
 	}
@@ -1536,7 +1539,7 @@ var KartUI = (function(exports) {
 		hidden: true,
 		primaryId: "resume",
 		secondaryId: "home",
-		header: "橘风车队　 /　 灯塔湾　·　三人赛"
+		header: "橘风车队　 /　 "+(window.Canyon45?.active?"落日峡谷":window.Frost40?.active?"霜松湖":"灯塔湾")+"　·　三人赛"
 	});
 	function hidePanel() {
 		panel.update({ hidden: true });
@@ -1549,7 +1552,7 @@ var KartUI = (function(exports) {
 			total: 3,
 			lines,
 			rows,
-			title: done ? (position === 1 ? "灯塔湾冠军　" : "第 " + position + " 名　") + time : "比赛暂停",
+			title: done ? (position === 1 ? (window.Canyon45?.active?"落日峡谷冠军　":window.Frost40?.active?"霜松湖冠军　":"灯塔湾冠军　") : "第 " + position + " 名　") + time : "比赛暂停",
 			primaryLabel: done ? "再赛一场" : "继续比赛"
 		});
 	}
@@ -1655,7 +1658,7 @@ var KartUI = (function(exports) {
 		if (props.lap !== lap) {
 			lapTag.update({
 				lap,
-				ariaLabel: "第 " + lap + " 圈，共 3 圈"
+				ariaLabel: "第 " + lap + (window.Canyon45?.active?" 段，共 3 段":" 圈，共 3 圈")
 			});
 			props.lap = lap;
 		}
@@ -1669,12 +1672,12 @@ var KartUI = (function(exports) {
 		if (props.time !== time) {
 			clock.update({
 				time,
-				ariaLabel: "本圈 " + time
+				ariaLabel: (window.Canyon45?.active?"累计 ":"本圈 ") + time
 			});
 			props.time = time;
 		}
 		if (props.best !== record) {
-			best.textContent = "最佳圈　" + record;
+			best.textContent = (window.Canyon45?.active?"最佳　":"最佳圈　") + record;
 			props.best = record;
 		}
 		const fill = Math.round(charge * 320);

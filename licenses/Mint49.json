@@ -1,0 +1,90 @@
+{
+  "desert-adobe-house": {
+    "theme": "canyon",
+    "tri": 19632,
+    "source": "https://mint.gg/free-3d-models/desert-adobe-house",
+    "license": "CC0-1.0",
+    "author": "Mint",
+    "sha256": "17c5c58fb4ca9163f0d3c2440fe078abc700cdd8dbb10bb4e2dcfe5659d80d74"
+  },
+  "wild-west-saloon": {
+    "theme": "canyon",
+    "tri": 19388,
+    "source": "https://mint.gg/free-3d-models/wild-west-saloon",
+    "license": "CC0-1.0",
+    "author": "Mint",
+    "sha256": "d0a047b6a3dc6251c730980980ffd0d9827ffc02d384747105b72cd8cc366c9a"
+  },
+  "desert-saguaro-cactus": {
+    "theme": "canyon",
+    "tri": 19282,
+    "source": "https://mint.gg/free-3d-models/desert-saguaro-cactus",
+    "license": "CC0-1.0",
+    "author": "Mint",
+    "sha256": "a5a0fa740523b4aeaaba6032bd0cac18e411ecb6c99b257a29f66346a0f40cb1"
+  },
+  "prickly-pear-cactus": {
+    "theme": "canyon",
+    "tri": 19914,
+    "source": "https://mint.gg/free-3d-models/prickly-pear-cactus",
+    "license": "CC0-1.0",
+    "author": "Mint",
+    "sha256": "164eaa77fb07e24dd5f929e8b062ce5b17c2626f633e5b007f7099d161f93f57"
+  },
+  "cartoon-cactus": {
+    "theme": "canyon",
+    "tri": 18272,
+    "source": "https://mint.gg/free-3d-models/cartoon-cactus",
+    "license": "CC0-1.0",
+    "author": "Mint",
+    "sha256": "41ca6dc0f9759c39a008c8786d1ef8f458521e65a3aa0b02d23b63d6272b6df2"
+  },
+  "desert-rock-spire": {
+    "theme": "canyon",
+    "tri": 19804,
+    "source": "https://mint.gg/free-3d-models/desert-rock-spire",
+    "license": "CC0-1.0",
+    "author": "Mint",
+    "sha256": "30a79017b50e742dd23fa08e447fc0f483f1ddad5ad4ef646e3cd3a23ffc16ab"
+  },
+  "cartoon-camel": {
+    "theme": "canyon",
+    "tri": 18752,
+    "source": "https://mint.gg/free-3d-models/cartoon-camel",
+    "license": "CC0-1.0",
+    "author": "Mint",
+    "sha256": "3c6b65627f42b2b75f2ac2a4273fbdc5fcaf8683a1880902a945dc1225d9a84d"
+  },
+  "wooden-arrow-signpost": {
+    "theme": "canyon",
+    "tri": 19310,
+    "source": "https://mint.gg/free-3d-models/wooden-arrow-signpost",
+    "license": "CC0-1.0",
+    "author": "Mint",
+    "sha256": "60474d218c1d4c0d3013c63e826aedc9fe442f985f623b6e012bf2e591a25b69"
+  },
+  "victorian-street-lamp": {
+    "theme": "canyon",
+    "tri": 18974,
+    "source": "https://mint.gg/free-3d-models/victorian-street-lamp",
+    "license": "CC0-1.0",
+    "author": "Mint",
+    "sha256": "e7fe58043f44b8f055e450c079fc0edd37baaac265b88e33d0c2a95772bd1896"
+  },
+  "snow-covered-pine-tree": {
+    "theme": "frost",
+    "tri": 19950,
+    "source": "https://mint.gg/free-3d-models/snow-covered-pine-tree",
+    "license": "CC0-1.0",
+    "author": "Mint",
+    "sha256": "4d6bd1ae8d6780de7ab906a82b1af8154d72788d5e7a06099f59814b49aad48a"
+  },
+  "snowman": {
+    "theme": "frost",
+    "tri": 19710,
+    "source": "https://mint.gg/free-3d-models/snowman",
+    "license": "CC0-1.0",
+    "author": "Mint",
+    "sha256": "3b3e7a301b86f62c85161274ed667c00ecdf91b159ff43fc859538e9f3ed76cd"
+  }
+}

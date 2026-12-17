@@ -220,7 +220,7 @@ button:focus-visible{outline:3px solid #01a9be;outline-offset:3px}
 #wlPct{font:900 15px Arial;color:#d65514}
 #wlRetry{margin-top:16px;padding:10px 26px;border-radius:99px;border:0;background:linear-gradient(#ffe78b,#ff9225);color:#8a3008;font:900 15px Arial,"Microsoft YaHei",sans-serif;box-shadow:0 3px #c65319;cursor:pointer}
 </style>
-﻿<div id="webLoader" role="status" aria-live="polite"><div class="wl-card"><span class="wl-badge">ORANGE WIND · OFFLINE · V39</span><h2>橘风车队 · 灯塔湾</h2><div id="wlMsg" class="wl-msg">正在准备资源…</div><div class="wl-bar"><div id="wlFill"></div></div><div class="wl-meta"><span id="wlSub">请使用支持 WebGL 2 的桌面浏览器</span><span id="wlPct">0%</span></div><button id="wlRetry" hidden>重新加载</button></div></div>
+﻿<div id="webLoader" role="status" aria-live="polite"><div class="wl-card"><span class="wl-badge">ORANGE WIND · WEB PLAYTEST · V60</span><h2>橘风车队 · 灯塔湾</h2><div id="wlMsg" class="wl-msg">正在准备资源…</div><div class="wl-bar"><div id="wlFill"></div></div><div class="wl-meta"><span id="wlSub">请使用支持 WebGL 2 的桌面浏览器</span><span id="wlPct">0%</span></div><button id="wlRetry" hidden>重新加载</button></div></div>
 <div id="diagnostics" hidden></div><div id="stage"></div>
 <section id="menu">
  <div class="deck">
@@ -231,7 +231,7 @@ button:focus-visible{outline:3px solid #01a9be;outline-offset:3px}
  <div class="rowLabel">选择赛车 <span>02 / KART</span></div><div class="choices" aria-label="赛车"><button id="kart0"><i aria-hidden="true" class="auto" style="background-image:url(assets/images/card-kart.jpg)"></i>橘子汽水号<small>均衡</small></button><button id="kart1"><i aria-hidden="true" class="auto" style="background-image:url(assets/images/card-reef.jpg)"></i>海豚逐浪号<small>灵巧</small></button><button id="kart2"><i aria-hidden="true" class="auto" style="background-image:url(assets/images/card-comet.jpg)"></i>紫电彗星号<small>极速</small></button></div>
  </div>
  <button id="level" aria-pressed="false">比赛难度　　标准　　 ⇄</button>
-  <div class="rowLabel chartLabel">选择赛道 <span id="routeName">灯塔湾　·　三人赛</span></div><div class="charts"><button id="track0" aria-pressed="true" aria-label="灯塔湾 可比赛" style="background-image:url(assets/images/chart0.jpg)"><span>灯塔湾</span></button><button id="track1" aria-pressed="false" aria-label="霜松湖 仅预告" style="background-image:url(assets/images/chart1.jpg)"><span>霜松湖</span><small>预告</small></button><button id="track2" aria-pressed="false" aria-label="霓虹港 仅预告" style="background-image:url(assets/images/chart2.jpg)"><span>霓虹港</span><small>预告</small></button><button id="track3" aria-pressed="false" aria-label="落日峡谷 仅预告" style="background-image:url(assets/images/chart3.jpg)"><span>落日峡谷</span><small>预告</small></button></div><div class="actions"><button id="start" disabled>加载赛道中…</button></div><div class="extras"><button id="tour">▷　自动试跑</button><button id="replay">↻　飞跃回放</button></div>
+  <div class="rowLabel chartLabel">选择赛道 <span id="routeName">灯塔湾　·　三人赛</span></div><div class="charts"><button id="track0" aria-pressed="true" aria-label="灯塔湾 可比赛" style="background-image:url(assets/images/chart0.jpg)"><span>灯塔湾</span></button><button id="track1" aria-pressed="false" aria-label="霜松湖 可比赛" style="background-image:url(assets/images/chart1.jpg)"><span>霜松湖</span><small>冰面穿旗</small></button><button id="track3" aria-pressed="false" aria-label="落日峡谷 可比赛" style="background-image:url(assets/images/chart47.jpg)"><span>落日峡谷</span><small>峡谷拉力</small></button><button id="track2" aria-pressed="false" aria-label="霓虹港 仅预告" style="background-image:url(assets/images/chart2.jpg)"><span>霓虹港</span><small>预告</small></button></div><div class="actions"><button id="start" disabled>加载赛道中…</button></div><div class="extras"><button id="tour">▷　自动试跑</button><button id="replay">↻　飞跃回放</button></div>
  </div>
  <div id="inspect31" title="左右拖动查看赛车"></div><div class="options"><div id="atmosphere" role="group" aria-label="赛道氛围">
 <button data-air="sun" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 1v2M12 21v2M1 12h2M21 12h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg>阳光明媚</button>
@@ -239,7 +239,7 @@ button:focus-visible{outline:3px solid #01a9be;outline-offset:3px}
 <button data-air="night" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M11 2A10 10 0 1 0 22 14 9 9 0 0 1 11 2Z" fill="currentColor"/><path d="M18 3v5m-2.5-2.5h5"/></svg>夜晚雨后</button></div><button id="sound31"></button></div>
  <div id="postcard" hidden><div><b>地图预告　/　仅供预览</b><h2 id="mapName"></h2><p id="mapDesc"></p><button id="backToBay">← 返回灯塔湾</button></div></div>
  <div class="driver" id="driverInfo"><b id="driverNo">01</b><div><span id="driverName">阿栗</span><small id="kartName">橘子汽水号</small></div></div>
- <footer><span><kbd>↑ ↓ ← →</kbd>驾驶</span><span><kbd>SHIFT</kbd>漂移</span><span><kbd>空格</kbd>喷射</span><span><kbd>X</kbd>潮汐泡泡</span><span><kbd>E</kbd>道具</span><span><kbd>Q</kbd>反弹</span><span><kbd>F</kbd>空中特技</span><span><kbd>ESC</kbd>暂停</span></footer>
+ <footer><span><kbd>↑ ↓ ← →</kbd>驾驶</span><span><kbd>SHIFT</kbd>漂移</span><span><kbd>空格</kbd>喷射</span><span><kbd>X</kbd><span id="bubbleName">潮汐泡泡</span></span><span><kbd>E</kbd>道具</span><span><kbd>Q</kbd>反弹</span><span><kbd>F</kbd>空中特技</span><span><kbd>ESC</kbd>暂停</span></footer>
 </section>
 <section id="hud" hidden>
  <div class="places"><b id="badge0" hidden></b><b id="badge1" hidden></b><b id="badge2" hidden></b></div>
@@ -264,16 +264,7 @@ button:focus-visible{outline:3px solid #01a9be;outline-offset:3px}
 #menu .deck,#menu .options,#controls31,#exitTour,#shot{z-index:3}
 #menu .options{display:flex;align-items:center;gap:1em}
 </style>
-<script src="src/atmosphere.js"></script>
+<script src="src/canyon45.js"></script><script src="src/frost40.js"></script><script src="src/atmosphere.js"></script>
 <link rel="stylesheet" href="src/m12.css">
 <script src="src/m12.js"></script>
-<script src="src/prism-kart.js"></script><script src="src/kart-model.js"></script>
-<script src="src/driver-model.js"></script>
-<script src="src/harbor.js"></script>
-<script src="src/bay.js"></script>
-<script src="src/efx_pack_bundle.js"></script>
-<script src="src/efx_runtime.js"></script>
-<script src="src/engine37.js"></script>
-<script src="src/score38.js"></script>
-<script src="src/mix.js"></script>
-<script src="src/loader.js"></script></html>
+<script src="src/prism-kart.js"></script><script src="src/loader.js"></script></html>

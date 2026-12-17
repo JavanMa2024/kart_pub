@@ -1,7 +1,11 @@
 {
-  "version": "39-web",
+  "version": "V60-web",
   "sky": "assets/images/sky.jpg",
-  "assets": [
+  "audio": {
+    "menu": "assets/audio/menu39.wav",
+    "race": "assets/audio/track38.ogg"
+  },
+  "common": [
     {
       "key": "kartBytes",
       "url": "assets/models/kart-main.glb",
@@ -33,6 +37,12 @@
       "bytes": 4936808
     },
     {
+      "key": "harborAssets.gate",
+      "url": "assets/models/harbor-gate.glb",
+      "type": "bin",
+      "bytes": 624344
+    },
+    {
       "key": "driverMeta",
       "url": "assets/data/driver-meta.json",
       "type": "json",
@@ -45,64 +55,150 @@
       "bytes": 2182076
     },
     {
-      "key": "lighthouseBytes",
-      "url": "assets/models/lighthouse.glb",
-      "type": "bin",
-      "bytes": 723776
-    },
-    {
-      "key": "harborAssets.gate",
-      "url": "assets/models/harbor-gate.glb",
-      "type": "bin",
-      "bytes": 624344
-    },
-    {
-      "key": "harborAssets.palm",
-      "url": "assets/models/harbor-palm.glb",
-      "type": "bin",
-      "bytes": 704512
-    },
-    {
-      "key": "harborAssets.reef",
-      "url": "assets/models/harbor-reef.glb",
-      "type": "bin",
-      "bytes": 609596
-    },
-    {
-      "key": "harborAssets.sail",
-      "url": "assets/models/harbor-sail.glb",
-      "type": "bin",
-      "bytes": 523172
-    },
-    {
-      "key": "harborAssets.stall",
-      "url": "assets/models/harbor-stall.glb",
-      "type": "bin",
-      "bytes": 720132
-    },
-    {
-      "key": "harborAssets.stand",
-      "url": "assets/models/harbor-stand.glb",
-      "type": "bin",
-      "bytes": 639712
-    },
-    {
       "key": "routeModels",
       "url": "assets/data/route-models.json",
       "type": "json",
       "bytes": 120665
-    },
-    {
-      "key": "menuData39",
-      "url": "assets/audio/menu39.wav",
-      "type": "bin",
-      "bytes": 6826712
-    },
-    {
-      "key": "scoreData38",
-      "url": "assets/audio/race38.ogg",
-      "type": "bin",
-      "bytes": 3396762
     }
-  ]
+  ],
+  "courses": {
+    "bay": [
+      {
+        "key": "lighthouseBytes",
+        "url": "assets/models/lighthouse.glb",
+        "type": "bin",
+        "bytes": 723776
+      },
+      {
+        "key": "harborAssets.palm",
+        "url": "assets/models/harbor-palm.glb",
+        "type": "bin",
+        "bytes": 704512
+      },
+      {
+        "key": "harborAssets.reef",
+        "url": "assets/models/harbor-reef.glb",
+        "type": "bin",
+        "bytes": 609596
+      },
+      {
+        "key": "harborAssets.sail",
+        "url": "assets/models/harbor-sail.glb",
+        "type": "bin",
+        "bytes": 523172
+      },
+      {
+        "key": "harborAssets.stall",
+        "url": "assets/models/harbor-stall.glb",
+        "type": "bin",
+        "bytes": 720132
+      },
+      {
+        "key": "harborAssets.stand",
+        "url": "assets/models/harbor-stand.glb",
+        "type": "bin",
+        "bytes": 639712
+      }
+    ],
+    "frost": [
+      {
+        "key": "landmarks41.clock",
+        "url": "assets/models/frost-clock.glb",
+        "type": "bin",
+        "bytes": 1820232
+      },
+      {
+        "key": "landmarks41.chalet",
+        "url": "assets/models/frost-chalet.glb",
+        "type": "bin",
+        "bytes": 1142884
+      },
+      {
+        "key": "landmarks41.gondola",
+        "url": "assets/models/frost-gondola.glb",
+        "type": "bin",
+        "bytes": 911920
+      },
+      {
+        "key": "mint49.snow-covered-pine-tree",
+        "url": "assets/models/frost49-snow-covered-pine-tree.glb",
+        "type": "bin",
+        "bytes": 959728
+      },
+      {
+        "key": "mint49.snowman",
+        "url": "assets/models/frost49-snowman.glb",
+        "type": "bin",
+        "bytes": 771320
+      }
+    ],
+    "canyon": [
+      {
+        "key": "landmarks45.arch",
+        "url": "assets/models/canyon-arch.glb",
+        "type": "bin",
+        "bytes": 1872988
+      },
+      {
+        "key": "landmarks45.balloon",
+        "url": "assets/models/canyon-balloon.glb",
+        "type": "bin",
+        "bytes": 1187300
+      },
+      {
+        "key": "mint49.desert-adobe-house",
+        "url": "assets/models/canyon49-desert-adobe-house.glb",
+        "type": "bin",
+        "bytes": 727532
+      },
+      {
+        "key": "mint49.wild-west-saloon",
+        "url": "assets/models/canyon49-wild-west-saloon.glb",
+        "type": "bin",
+        "bytes": 1094456
+      },
+      {
+        "key": "mint49.desert-saguaro-cactus",
+        "url": "assets/models/canyon49-desert-saguaro-cactus.glb",
+        "type": "bin",
+        "bytes": 726372
+      },
+      {
+        "key": "mint49.prickly-pear-cactus",
+        "url": "assets/models/canyon49-prickly-pear-cactus.glb",
+        "type": "bin",
+        "bytes": 688636
+      },
+      {
+        "key": "mint49.cartoon-cactus",
+        "url": "assets/models/canyon49-cartoon-cactus.glb",
+        "type": "bin",
+        "bytes": 652224
+      },
+      {
+        "key": "mint49.desert-rock-spire",
+        "url": "assets/models/canyon49-desert-rock-spire.glb",
+        "type": "bin",
+        "bytes": 751376
+      },
+      {
+        "key": "mint49.cartoon-camel",
+        "url": "assets/models/canyon49-cartoon-camel.glb",
+        "type": "bin",
+        "bytes": 637740
+      },
+      {
+        "key": "mint49.wooden-arrow-signpost",
+        "url": "assets/models/canyon49-wooden-arrow-signpost.glb",
+        "type": "bin",
+        "bytes": 748772
+      },
+      {
+        "key": "mint49.victorian-street-lamp",
+        "url": "assets/models/canyon49-victorian-street-lamp.glb",
+        "type": "bin",
+        "bytes": 793612
+      }
+    ]
+  }
 }

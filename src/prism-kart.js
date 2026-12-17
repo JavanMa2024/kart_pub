@@ -1698,7 +1698,231 @@ ${legacy ? `  float iris(vec2 p,float r){
 			}
 		};
 	}
-	function weather(h, c) {
+	 // Prism-FX libraries/atmosphere/sand.ts, adapted to the rolling canyon road.
+ const sand58=(function(T){
+ // Tileable value noise. Bake the small eddies once instead of evaluating
+// five octaves at every sample along every view ray.
+function billows(random           ){
+  const size=256,field=new Float32Array(size*size)
+  const fade=(t       )=>t*t*(3-2*t)
+  for(let n=8,weight=.51;n<=128;n*=2,weight*=.5){
+    const layer=Float32Array.from({length:n*n},random)
+    for(let y=0;y<size;y++){
+      const v=y*n/size,j=Math.floor(v),fy=fade(v-j)
+      const a=j*n,b=((j+1)%n)*n
+      for(let x=0;x<size;x++){
+        const u=x*n/size,i=Math.floor(u),fx=fade(u-i),k=(i+1)%n
+        field[y*size+x]+=weight*((1-fy)*T.MathUtils.lerp(layer[a+i],layer[a+k],fx)
+          +fy*T.MathUtils.lerp(layer[b+i],layer[b+k],fx))
+      }
+    }
+  }
+  const map=new T.DataTexture(Uint8Array.from(field,v=>Math.round(v*255)),size,size,T.RedFormat)
+  map.wrapS=map.wrapT=T.RepeatWrapping
+  map.magFilter=map.minFilter=T.LinearFilter
+  map.needsUpdate=true
+  return map
+}
+
+const ray=`
+  varying vec2 vUv;
+  uniform mat4 inverseVP;
+  uniform vec3 eye;
+  vec3 worldOffset(float depth){
+    vec4 p=inverseVP*vec4(vUv*2.-1.,depth*2.-1.,1.);
+    return p.xyz/p.w-eye;
+  }
+`
+// Four distance intervals share one low-resolution RGBA texture. Integrate
+// independent of opaque geometry, so foliage and railings never bleed their
+// depths into the sky when the full-resolution pass samples this texture.
+const column=`
+  ${ray}
+  uniform sampler2D eddies;
+  uniform vec2 wind;
+  uniform float run,lift,ground,surge;
+  uniform int samplesPerBand;
+  float noiseAt(vec2 p){return texture2D(eddies,p*.125).r;}
+  float dust(vec3 p){
+    float h=max(p.y-ground,0.);
+    vec2 q=vec2(dot(p.xz,wind),dot(p.xz,vec2(-wind.y,wind.x)));
+    // Large rolling banks lift smaller, faster wind-aligned sheets.
+    float bank=noiseAt(vec2((q.x-run)*.14,q.y*.23+h*.09));
+    float curl=noiseAt(vec2((q.x-1.24*run)*.28+bank,h*.52+q.y*.13-bank));
+    float streak=noiseAt(vec2((q.x-1.54*run)*.29+.4*curl,q.y*.16+h*2.18-1.65*curl));
+    float front=smoothstep(.37,.68,.58*bank+.42*curl);
+    float height=h/lift;
+    float rolling=1.-smoothstep(.16,1.24+.98*front,height);
+    float veil=.10*exp(-height*.31);
+    float plumes=(.035+1.71*front*front)*rolling;
+    float drift=3.5*smoothstep(.49,.77,streak+.22*(curl-.5))*exp(-height*1.4);
+    return (veil+(plumes+drift)*surge)*(.31+1.37*curl);
+  }
+  void main(){
+    vec3 d=normalize(worldOffset(1.));
+    vec4 bands=vec4(0.);
+    float start=0.;
+    for(int i=0;i<4;i++){
+      float width=vec4(4.,7.,12.,24.)[i];
+      float stepSize=width/float(samplesPerBand);
+      float sum=0.;
+      for(int j=0;j<samplesPerBand;j++){
+        float t=start+(float(j)+.5)*stepSize;
+        sum+=dust(eye+d*t)*smoothstep(.35,2.4,t);
+      }
+      bands[i]=sum*stepSize;
+      start+=width;
+    }
+    gl_FragColor=bands;
+  }
+`
+
+const scatter=`
+  ${ray}
+  uniform sampler2D front,source,thickness;
+  uniform float density,direct;
+  uniform vec3 tint,sun;
+  void main(){
+    ivec2 pixel=ivec2(gl_FragCoord.xy);
+    vec4 base=texelFetch(source,pixel,0);
+    vec3 r=worldOffset(texelFetch(front,pixel,0).r);
+    float dist=length(r);
+    vec4 fraction=clamp((dist-vec4(0.,4.,11.,23.))/vec4(4.,7.,12.,24.),0.,1.);
+    float path=dot(fraction,texture2D(thickness,vUv));
+    // Leave the local kart clear, then build optical depth across the racing line.
+    float tau=path*density*(.044+.101*density)*mix(.02,.74,smoothstep(17.,78.,dist));
+    // Cap even peak gusts through corners. Keep more blowing dust at the edges.
+    float edge=smoothstep(.20,.49,abs(vUv.x-.5));
+    float limit=.10*smoothstep(4.,48.,dist)+.66*smoothstep(45.,138.,dist);
+    tau+=smoothstep(64.,166.,dist)*density*.42;
+    tau=min(tau,limit+edge*.28*smoothstep(9.,52.,dist));
+    // Stronger extinction in blue, warm forward scattering near the sun.
+    vec3 transmittance=exp(-tau*vec3(.94,1.,1.32));
+    float glow=pow(max(0.,dot(normalize(r),sun)),8.)*direct;
+    vec3 colour=mix(vec3(.53,.217,.064),vec3(.95,.55,.196),smoothstep(-.25,.47,normalize(r).y));
+    vec3 light=tint*(colour*(.88+.2*direct)+vec3(.79,.51,.26)*glow);
+    gl_FragColor=vec4(mix(light,base.rgb,transmittance),base.a);
+  }
+`
+
+// Ground-relative, seeded grains. Wrap the field well outside the visible
+// radius so orbiting the camera never drags particles along with the lens.
+const grainsVertex=`
+  attribute vec4 salt;
+  uniform vec2 wind;
+  uniform float run,speed,lift,ground,density,viewport;
+  uniform vec3 tint;
+  varying vec2 local;
+  varying vec4 grain;
+  void main(){
+    float phase=6.283185*salt.w;
+    float t=run*(.77+salt.z*.52);
+    vec2 across=vec2(-wind.y,wind.x);
+    vec2 p=salt.xy*30.+wind*(t*1.84)+across*.25*sin(phase+t*.81);
+    p=mod(p-cameraPosition.xz+15.,30.)-15.;
+    float level=salt.z*salt.z;
+    float y=ground+.05+lift*(level*1.84+(.045+level*.19)*(1.+sin(phase+t*.93)));
+    vec3 world=vec3(p.x+cameraPosition.x,y,p.y+cameraPosition.z);
+    vec4 view=viewMatrix*vec4(world,1.);
+    float d=max(.1,-view.z);
+    vec3 velocity=mat3(viewMatrix)*vec3(wind.x,.15*cos(phase+t*.93),wind.y);
+    vec2 screenWind=velocity.xy+view.xy*velocity.z/d;
+    vec2 axis=normalize(screenWind+vec2(.00001,0.));
+    float size=clamp((.005+.011*salt.w)*viewport/d,1.28,5.);
+    float trail=clamp(length(screenWind)*speed*viewport*.005/d,0.,15.);
+    local=position.xy*2.;
+    vec2 offset=axis*local.x*(size+trail)+vec2(-axis.y,axis.x)*local.y*size;
+    gl_Position=projectionMatrix*view;
+    gl_Position.xy+=offset*vec2(projectionMatrix[0][0]/projectionMatrix[1][1],1.)*2.*gl_Position.w/viewport;
+    float weight=smoothstep(.65,2.7,d)*(1.-smoothstep(8.,14.9,length(p)));
+    float bright=step(.48,fract(phase*5.71));
+    vec3 sand=mix(vec3(.073,.032,.011),vec3(2.3,1.31,.53),bright);
+    grain=vec4(sand*tint,weight*.76*sqrt(density)*(.55+.45*salt.w));
+  }
+`
+
+function createSand(camera                    ,seed       ,floor       ){
+  let x=seed
+  const random=()=> (x=Math.imul(x,1664525)+1013904223>>>0)/4294967296
+  const noise=billows(random)
+  const target=()=>new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false})
+  const bands=target(),result=target()
+  const u={
+    eddies:{value:noise},wind:{value:new T.Vector2()},run:{value:0},surge:{value:1},
+    ground:{value:floor},lift:{value:1},density:{value:0},speed:{value:0},viewport:{value:1},
+    tint:{value:new T.Color()},sun:{value:new T.Vector3()},direct:{value:0},
+    inverseVP:{value:new T.Matrix4()},eye:{value:camera.position},samplesPerBand:{value:4},
+    thickness:{value:bands.texture},front:{value:null                  },source:{value:null                  }
+  }
+  const pass=(fragmentShader       )=>new T.ShaderMaterial({
+    uniforms:u,depthTest:false,depthWrite:false,toneMapped:false,
+    vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader
+  })
+  const integrate=pass(column),resolve=pass(scatter)
+  const quad=new FullScreenQuad(integrate)
+  const geometry=new T.InstancedBufferGeometry()
+  geometry.setIndex([0,1,2,2,3,0])
+  geometry.setAttribute('position',new T.Float32BufferAttribute([-.5,-.5,0,.5,-.5,0,.5,.5,0,-.5,.5,0],3))
+  const count=22000
+  geometry.setAttribute('salt',new T.InstancedBufferAttribute(Float32Array.from({length:count*4},random),4))
+  const grainMaterial=new T.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,toneMapped:false,
+    vertexShader:grainsVertex,fragmentShader:`
+      varying vec2 local;
+      varying vec4 grain;
+      void main(){
+        float r=dot(local,local);
+        gl_FragColor=vec4(grain.rgb,grain.a*exp(-r*3.5)*(1.-smoothstep(.6,1.,r)));
+      }`})
+  const particles=new T.Mesh(geometry,grainMaterial)
+  particles.frustumCulled=false
+  particles.renderOrder=1501
+  function prepare(cfg     ,time       ,quality        ,height       ,light        ,sun          ,direct       ){
+    const air=airAt({enabled:true,angle:cfg.direction,speed:cfg.speed,gust:cfg.gust},time,false)
+    u.wind.value.set(air.x,air.z)
+    u.run.value=air.run
+    u.speed.value=air.speed*air.surge
+    u.surge.value=1+(air.surge-1)*.54*Math.min(1,air.speed)
+    u.ground.value=cfg.ground
+    u.lift.value=cfg.lift
+    u.density.value=cfg.density
+    u.viewport.value=height
+    u.tint.value.copy(light)
+    u.sun.value.copy(sun)
+    u.direct.value=direct
+    u.samplesPerBand.value=quality==='high'?5:quality==='standard'?3:2
+    geometry.instanceCount=Math.floor(count*cfg.grains*(quality==='high'?1:quality==='standard'?.72:.42))
+    particles.visible=geometry.instanceCount>0
+  }
+  function composite(renderer                ,input                    ,source          ){
+    const scale=u.samplesPerBand.value===5?2:u.samplesPerBand.value===3?4:5
+    bands.setSize(Math.ceil(input.width/scale),Math.ceil(input.height/scale))
+    result.setSize(input.width,input.height)
+    u.inverseVP.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)
+    u.front.value=input.depthTexture
+    u.source.value=source
+    const previous=renderer.getRenderTarget()
+    try{
+      renderer.setRenderTarget(bands)
+      quad.material=integrate
+      quad.render(renderer)
+      renderer.setRenderTarget(result)
+      quad.material=resolve
+      quad.render(renderer)
+      return result.texture
+    }finally{renderer.setRenderTarget(previous)}
+  }
+  return {prepare,particles,composite,dispose(){
+    particles.removeFromParent()
+    geometry.dispose();grainMaterial.dispose();noise.dispose()
+    bands.dispose();result.dispose();integrate.dispose();resolve.dispose();quad.dispose()
+  }}
+}
+
+ return createSand
+ })(three$1)
+
+ function weather(h, c) {
 		const { scene, cam, body, renderer, surfaces } = h;
 		const skySun = scene.getObjectByName("Panorama").material.uniforms.skySun;
 		const panoramaSun = skySun.value;
@@ -1707,14 +1931,15 @@ ${legacy ? `  float iris(vec2 p,float r){
 			material: mesh.material
 		}));
 		const day = createDaylight({ receivers });
-		const field = rainField(h);
-		const mirror = createReflection();
-		const map = asphalt();
+		const field = c.puddles ? rainField(h) : null;
+		const mirror = c.puddles ? createReflection() : null;
+		const map = c.puddles ? asphalt() : null;
 		const roadPlane = new three$1.Plane(), normal = new three$1.Vector3();
-		const roads = [surfaces[0], surfaces.at(-1)];
+		const roads = c.puddles ? [surfaces[0], surfaces.at(-1)] : [];
 		const dryDeck = roads.map((m) => m.geometry), wetDeck = dryDeck.map(smoothDeck);
 		const wet = roads.map((m) => createWetSurface(m.material, map, mirror));
 		const sun = new three$1.Vector3(.94, .255, .34).normalize(), oldSun = panoramaSun.clone().normalize();
+		if(h.environment?.weather==="desert"){sun.copy(oldSun);oldSun.set(.77,.39,.57).normalize()}
 		const sky = {
 			center: new three$1.Vector3(),
 			normal: new three$1.Vector3(),
@@ -1758,6 +1983,61 @@ ${legacy ? `  float iris(vec2 p,float r){
 				falloff: 1.55
 			}
 		};
+				// Single-scattering approximation. Sample the static PCF map in world space
+		// so the arch, ledges and buildings cast shadows through the suspended dust.
+		const canyon = h.environment?.weather === 'desert', alpine56=h.environment?.weather==='alpine';
+		let storm58
+        const cfg58={density:.44,speed:17,direction:73,gust:.65,lift:4.2,grains:.49,ground:0}
+        const light58=new three$1.Color(0xffedda)
+        const fallback58=canyon?scene.getObjectByName('CanyonWind'):null
+        const shafts = (canyon||alpine56) ? new three$1.WebGLRenderTarget(1,1,{
+			type:three$1.HalfFloatType,depthBuffer:false,format:three$1.RGFormat
+		}) : null;
+		const scatter = (canyon||alpine56) ? new three$1.ShaderMaterial({
+			depthWrite:false,depthTest:false,toneMapped:false,
+			uniforms:{
+				cameraDepth:{value:null},sunDepth:{value:null},toWorld:{value:new three$1.Matrix4()},
+				toLight:{value:h.light.shadow.matrix},eye:{value:cam.position},direction:{value:sun}
+			},
+			vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}',
+			fragmentShader:`
+      varying vec2 q;
+      uniform highp sampler2DShadow sunDepth;
+      uniform sampler2D cameraDepth;
+      uniform mat4 toWorld,toLight;
+      uniform vec3 eye,direction;
+      void main(){
+        float raw=texture2D(cameraDepth,q).r;
+        vec4 pos=toWorld*vec4(q*2.-1.,1.,1.);
+        vec3 ray=normalize(pos.xyz/pos.w-eye);
+        float z=.1/max(.000153846,1.-raw*.999846154);
+        float range=min(128.,z);
+        float offset=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+        vec3 start=(toLight*vec4(eye,1.)).xyz;
+        vec3 stepUV=(toLight*vec4(ray,0.)).xyz;
+        float scatterSum=0.;
+        for(int i=0;i<36;i++){
+          float t=(float(i)+.5+.72*(offset-.5))/36.;
+          float lengthAlong=range*t*(.55+.45*t);
+          vec3 uvz=start+stepUV*lengthAlong;
+          float inside=smoothstep(0.,.035,min(min(uvz.x,1.-uvz.x),min(uvz.y,1.-uvz.y)));
+          float lit=texture(sunDepth,uvz-vec3(0.,0.,.00014))*inside;
+          // Shafts follow the light projection. Vary extinction across the sun,
+          // never with screen position or frame number.
+          vec2 plane=uvz.xy*vec2(800.,320.);
+          float gap=sin(plane.x*.33+plane.y*.19+sin(plane.y*.46))+.47*sin(plane.x*.89-plane.y*.24);
+          float medium=mix(.21,1.22,smoothstep(-.66,.82,gap));
+          float attenuation=exp2(-lengthAlong*.017)*smoothstep(1.,8.,lengthAlong);
+          scatterSum+=lit*medium*attenuation*(.55+.90*t);
+        }
+        float facing=max(0.,dot(ray,direction));
+        float phase=.27+.48*pow(facing,4.)+1.3*pow(facing,18.);
+        gl_FragColor=vec4(scatterSum*(range/36.)*.013*phase,range,0.,1.);
+      }`
+		}) : null;
+		const shaftQuad=scatter ? new FullScreenQuad(scatter) : null;
+
+
 		const haze = new three$1.WebGLRenderTarget(1, 1, {
 			type: three$1.HalfFloatType,
 			depthBuffer: false
@@ -1767,6 +2047,7 @@ ${legacy ? `  float iris(vec2 p,float r){
 			depth: { value: null },
 			sun: { value: new three$1.Vector2() },
 			beam: { value: 0 },
+            volume:{value:null},sunDust:{value:0},tap:{value:new three$1.Vector2()},
 			rain: { value: 0 }
 		};
 		const mist = new three$1.ShaderMaterial({
@@ -1779,12 +2060,27 @@ ${legacy ? `  float iris(vec2 p,float r){
     varying vec2 q;
     uniform vec2 sun;
     uniform sampler2D frame,depth;
-    uniform float beam,rain;
+    uniform float beam,rain,sunDust;
+    const bool snowLight56=${alpine56?"true":"false"};
+    uniform vec2 tap;
+    uniform sampler2D volume;
     void main(){
       vec3 rgb=texture2D(frame,q).rgb;
       float z=.1/max(.000154,1.-texture2D(depth,q).r*.999846);
       float veil=rain*smoothstep(5.,115.,z);
       rgb=mix(rgb*mix(vec3(1.),vec3(.73,.86,.99),rain),vec3(.29,.43,.58),min(.64,veil*.65));
+      if(sunDust>0.){
+        float sum=0.,weights=0.;
+        for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+          vec2 delta=vec2(float(i),float(j));
+          vec2 sampleRG=texture2D(volume,q+tap*delta).rg;
+          float w=exp2(-abs(sampleRG.y-min(z,128.))*4./max(z,2.)-.8*dot(delta,delta));
+          sum+=sampleRG.x*w;weights+=w;
+        }
+        float scatter=min(.85,sum/max(weights,.01))*sunDust;
+        float roadway=mix(.48,1.,smoothstep(.28,.64,q.y));
+        rgb+=(snowLight56?vec3(1.,.87,.65):vec3(1.,.65,.26))*scatter*roadway*smoothstep(3.,15.,z);
+      }
       if(beam>0.){
         vec2 ray=sun-q;
         float light=0.;
@@ -1796,7 +2092,7 @@ ${legacy ? `  float iris(vec2 p,float r){
           light+=clear*smoothstep(.55,1.85,lum)*(1.-.62*t);
         }
         float a=atan(ray.x,ray.y+1.e-7);
-        float slits=.54+.22*sin(a*31.)+.13*sin(a*55.)+.11*cos(a*101.);
+        float slits=snowLight56?.63:.54+.22*sin(a*31.)+.13*sin(a*55.)+.11*cos(a*101.);
         rgb+=vec3(1.,.78,.43)*beam*light*.019*slits*exp(-dot(ray,ray)*1.95)*smoothstep(2.3,18.,z);
       }
       gl_FragColor=vec4(rgb,1.);
@@ -1807,6 +2103,16 @@ ${legacy ? `  float iris(vec2 p,float r){
 		function render(state, input, draw, reduce) {
 			const rain = c.rain * .01, cloud = c.cloud * .01;
 			const dir = cloud ? sun : oldSun;
+            const blowing=canyon&&h.environment.storm
+            if(blowing){
+                storm58??=sand58(cam,4581,state.ground)
+                cfg58.ground=state.ground
+                cfg58.density=state.menu?.36:.44
+                cfg58.grains=state.menu?.32:.49
+                storm58.prepare(cfg58,state.time*(reduce?.48:1),reduce?'low':'standard',input.height,light58,dir,.36)
+                fallback58.visible=false
+                scene.add(storm58.particles)
+            }
 			sky.center.copy(cam.position).addScaledVector(dir, 300);
 			sky.normal.copy(dir).negate();
 			const original = roads.map((m) => m.material);
@@ -1827,7 +2133,7 @@ ${legacy ? `  float iris(vec2 p,float r){
 						roads[i].geometry = wetDeck[i];
 					}
 				}
-				field.rain(state, rain);
+				field?.rain(state, rain);
 				if (cloud) {
 					for (const r of receivers) r.material = r.mesh.material;
 					const contrast = three$1.MathUtils.smoothstep(cloud, 1, 1.25);
@@ -1857,17 +2163,34 @@ ${legacy ? `  float iris(vec2 p,float r){
 				} else draw();
 			} finally {
 				skySun.value = panoramaSun;
-				field.group.removeFromParent();
+				field?.group.removeFromParent();
+                if(blowing){storm58.particles.removeFromParent();fallback58.visible=true}
 				roads.forEach((m, i) => {
 					m.material = original[i];
 					m.geometry = dryDeck[i];
 				});
 			}
-			let src = input.texture;
+			let src = blowing?storm58.composite(renderer,input,input.texture):input.texture;
 			uv.copy(sky.center).project(cam);
 			u.sun.value.set(.5 + .5 * uv.x, .5 + .5 * uv.y);
 			u.beam.value = uv.z < 1 ? c.beam * .01 * (1 - three$1.MathUtils.smoothstep(Math.max(Math.abs(uv.x), Math.abs(uv.y)), 1, 1.85)) : 0;
-			if (rain || u.beam.value) {
+			u.sunDust.value=0;
+            const atlas=(canyon||alpine56) && c.beam && h.light.shadow.map?.depthTexture;
+            if(atlas && atlas.compareFunction!=null){
+                const k=Math.min(.5,900/input.width,510/input.height);
+                shafts.setSize(Math.max(1,Math.ceil(input.width*k)),Math.max(1,Math.ceil(input.height*k)));
+                const v=scatter.uniforms;
+                v.toWorld.value.multiplyMatrices(cam.matrixWorld,cam.projectionMatrixInverse);
+                v.cameraDepth.value=input.depthTexture;
+                v.sunDepth.value=atlas;
+                renderer.setRenderTarget(shafts);
+                shaftQuad.render(renderer);
+                u.volume.value=shafts.texture;
+                u.tap.value.set(.83/shafts.width,.83/shafts.height);
+                u.sunDust.value=c.beam*.01*(state.menu ? .82 : 1)*(alpine56?.61:1);
+                u.beam.value*=alpine56?.7:.59;
+            }
+            if (rain || u.beam.value || u.sunDust.value) {
 				u.frame.value = src;
 				u.depth.value = input.depthTexture;
 				u.rain.value = rain;
@@ -1916,17 +2239,17 @@ ${legacy ? `  float iris(vec2 p,float r){
 			render,
 			dispose() {
 				day.dispose();
-				field.dispose();
-				mirror.dispose();
+				field?.dispose();storm58?.dispose();
+				mirror?.dispose();
 				wet.forEach((w) => w.dispose());
 				wetDeck.forEach((g) => g.dispose());
-				map.surface.dispose();
-				map.detail.dispose();
+				map?.surface.dispose();
+				map?.detail.dispose();
 				heat.dispose();
 				lens.dispose();
 				quad.dispose();
 				mist.dispose();
-				haze.dispose();
+				haze.dispose();shaftQuad?.dispose();scatter?.dispose();shafts?.dispose();
 			}
 		};
 	}
@@ -2056,6 +2379,47 @@ ${legacy ? `  float iris(vec2 p,float r){
 			toneMapped: false
 		});
 		const quad = new FullScreenQuad(shader);
+		// Filter the tone-mapped garage image only. Single-sample scene depth
+		// stays intact for the weather pass. DOM controls are never filtered.
+		const garageTarget = new three$1.WebGLRenderTarget(1,1,{depthBuffer:false});
+		const aa = new three$1.ShaderMaterial({
+			uniforms:{image52:{value:garageTarget.texture},zoom52:{value:1}},
+			toneMapped:false,depthWrite:false,depthTest:false,
+			vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}',
+			fragmentShader:`
+      varying vec2 q;
+      uniform sampler2D image52;
+      uniform float zoom52;
+      float luma52(vec3 c){return dot(c,vec3(.299,.587,.114));}
+      void main(){
+        vec2 px=1./vec2(textureSize(image52,0));
+        vec3 c=texture2D(image52,q).rgb;
+        if(zoom52>1.05){
+          vec2 a=px*zoom52*vec2(.125,.375),b=vec2(-a.y,a.x);
+          c=.25*(texture2D(image52,q+a).rgb+texture2D(image52,q-a).rgb+texture2D(image52,q+b).rgb+texture2D(image52,q-b).rgb);
+        }
+        float l=luma52(c);
+        float nw=luma52(texture2D(image52,q+px*vec2(-1.,1.)).rgb);
+        float ne=luma52(texture2D(image52,q+px).rgb);
+        float sw=luma52(texture2D(image52,q-px).rgb);
+        float se=luma52(texture2D(image52,q+px*vec2(1.,-1.)).rgb);
+        float lo=min(l,min(min(nw,ne),min(sw,se)));
+        float hi=max(l,max(max(nw,ne),max(sw,se)));
+        if(hi-lo>max(.033,.085*hi)){
+          vec2 tangent=vec2(nw+ne-sw-se,nw+sw-ne-se);
+          float softness=max(.008,(nw+ne+sw+se)*.028);
+          vec2 v=px*clamp(tangent/(min(abs(tangent.x),abs(tangent.y))+softness),-7.,7.);
+          vec3 nearPair=.5*(texture2D(image52,q-v/6.).rgb+texture2D(image52,q+v/6.).rgb);
+          vec3 wide=.5*nearPair+.25*(texture2D(image52,q-v*.5).rgb+texture2D(image52,q+v*.5).rgb);
+          float y=luma52(wide);
+          c=mix(c,(y<lo||y>hi)?nearPair:wide,zoom52>1.05 ? .62 : .92);
+        }
+        gl_FragColor=vec4(c,1.);
+      }`
+		});
+		const smoothGarage = new FullScreenQuad(aa);
+
+
 		const draw = () => renderer.render(scene, cam);
 		const bounce = {
 			enabled: true,
@@ -2063,6 +2427,10 @@ ${legacy ? `  float iris(vec2 p,float r){
 		};
 		function render(state) {
 			renderer.getDrawingBufferSize(dims);
+            // Supersample modest viewports. Never shrink a native high-DPI frame.
+            const zoom=state.menu?Math.max(1,Math.min(1.55,Math.sqrt(4100000/(dims.x*dims.y)))):1;
+            if(zoom>1)dims.multiplyScalar(zoom).round();
+            aa.uniforms.zoom52.value=zoom;
 			if (dims.x !== hdr.width || dims.y !== hdr.height) {
 				hdr.samples = 0; // Always sample single-sample depth for fog and rain.
 				hdr.setSize(dims.x, dims.y);
@@ -2090,8 +2458,13 @@ ${legacy ? `  float iris(vec2 p,float r){
 				u.frame.value = frame;
 				u.intensity.value = sunlit_default.bloom.strength * c.bloom * .01;
 				bloom.render(renderer, frame, gain, c.threshold);
-				renderer.setRenderTarget(null);
-				quad.render(renderer);
+				if(state.menu)garageTarget.setSize(dims.x,dims.y);
+                renderer.setRenderTarget(state.menu?garageTarget:null);
+                quad.render(renderer);
+                if(state.menu){
+                    renderer.setRenderTarget(null);
+                    smoothGarage.render(renderer);
+                }
 			} finally {
 				renderer.autoClear = clear;
 				renderer.setRenderTarget(null);
@@ -2103,7 +2476,7 @@ ${legacy ? `  float iris(vec2 p,float r){
 				air.dispose();
 				bloom.dispose();
 				quad.dispose();
-				shader.dispose();
+				shader.dispose();aa.dispose();smoothGarage.dispose();garageTarget.dispose();
 				rim.dispose();
 				spill.dispose();
 				hdr.dispose();
@@ -2139,7 +2512,7 @@ ${legacy ? `  float iris(vec2 p,float r){
 	function attach(host) {
   const mood=window.BayAtmosphere(host),lamp=tailLamp(host.body)
   const fx=host.supported?createEnhancement(host,mood.settings):null
-  const fallbackRain=fx?null:rainField(host)
+  const fallbackRain=fx||!mood.settings.puddles?null:rainField(host)
   window.addEventListener("pagehide",e=>{
    if(!e.persisted){fx?.dispose();fallbackRain?.dispose();lamp.dispose()}
   })
@@ -2152,7 +2525,7 @@ ${legacy ? `  float iris(vec2 p,float r){
    try{
     if(fx)fx.render(state)
     else{
-     fallbackRain.rain(state,mood.settings.rain*.01)
+     fallbackRain?.rain(state,mood.settings.rain*.01)
      host.renderer.render(host.scene,host.cam)
     }
    }finally{

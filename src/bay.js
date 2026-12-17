@@ -1,15 +1,16 @@
 /* Fixed-seed coastal scenery. All static props use the track's instance batches. */
-window.buildBay=function({panes=[],headland,island,finishCoast,harbor,T,scene,at,L,box,mesh,tube,low,rnd,white,dark,gold,orange,aqua}){
+window.buildBay=function({frost=false,panes=[],headland,island,finishCoast,harbor,T,scene,at,L,box,mesh,tube,low,rnd,white,dark,gold,orange,aqua}){
+ const canyon=window.Canyon45?.active
  const {PI:pi,sin,cos,abs}=Math
 ﻿ const panorama=new T.TextureLoader().load(window.routeKit.sky,()=>{})
  panorama.colorSpace=T.SRGBColorSpace;panorama.wrapS=T.RepeatWrapping
  const sky=new T.Mesh(new T.SphereGeometry(490,72,48),new T.ShaderMaterial({
- side:T.BackSide,depthWrite:false,uniforms:{night:{value:0},cloudMap:{value:panorama},skySun:{value:new T.Vector3(.77,.39,.57)}},
+ side:T.BackSide,depthWrite:false,uniforms:{sunset:{value:canyon?1:0},sand:{value:0},overcast:{value:0},night:{value:0},cloudMap:{value:panorama},skySun:{value:new T.Vector3(.77,.39,.57)}},
  vertexShader:`
  varying vec2 st; varying vec3 eyeRay;
  void main(){st=uv;eyeRay=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
  `,fragmentShader:`
- uniform sampler2D cloudMap; uniform vec3 skySun; uniform float night;
+ uniform float sunset,sand;uniform float overcast; uniform sampler2D cloudMap; uniform vec3 skySun; uniform float night;
  varying vec2 st; varying vec3 eyeRay;
  void main(){
  float y=max(0.,st.y-.5);
@@ -21,6 +22,20 @@ window.buildBay=function({panes=[],headland,island,finishCoast,harbor,T,scene,at
  float sunDot=max(0.,dot(normalize(eyeRay),normalize(skySun)));
  rgb=mix(vec3(.68,.814,.926),rgb,smoothstep(.0,.056,y));
  rgb+=vec3(1.,.74,.38)*( .24*pow(sunDot,12.)+.68*pow(sunDot,180.)+1.4*pow(sunDot,3200.));
+ if(sunset>.5){
+   float high=smoothstep(0.,.31,y);
+   vec3 dusk=mix(vec3(1.,.48,.236),vec3(.18,.34,.74),high);
+   rgb=mix(dusk,vec3(1.,.77,.56),light*.7);
+   float sun=clamp(dot(normalize(eyeRay),normalize(skySun)),0.,1.);
+   float disc=smoothstep(.9983,.9989,sun);
+   float glow=sand>.5 ? .41*pow(sun,28.)+1.91*disc : .36*pow(sun,28.)+.72*pow(sun,250.)+2.6*disc;
+   rgb+=vec3(1.,.62,.25)*glow;
+   rgb=mix(rgb,mix(vec3(.91,.551,.283),vec3(.54,.395,.324),high),sand*.87);
+ }
+ if(overcast>.5){
+   float layer=smoothstep(.013,.23,y);
+   rgb=mix(vec3(.54,.658,.783),mix(vec3(.28,.375,.51),vec3(.69,.78,.88),light),layer);
+ }
  if(night>.5){
    vec3 viewRay=normalize(eyeRay);
    float skyHeight=smoothstep(.0,.45,viewRay.y);
@@ -39,7 +54,8 @@ window.buildBay=function({panes=[],headland,island,finishCoast,harbor,T,scene,at
 
 
  sky.renderOrder=-2;scene.add(sky)
- const sea=new T.Mesh(new T.PlaneGeometry(950,950),new T.ShaderMaterial({
+ if(canyon)return cam=>sky.position.copy(cam.position)
+ const sea=new T.Mesh(new T.PlaneGeometry(950,950),frost?window.Frost40.environment.lakeMaterial(T):new T.ShaderMaterial({
  uniforms:{night:sky.material.uniforms.night,time:{value:0},skySun:sky.material.uniforms.skySun},vertexShader:`
  varying vec3 world;
  void main(){world=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);}
@@ -64,8 +80,15 @@ window.buildBay=function({panes=[],headland,island,finishCoast,harbor,T,scene,at
  gl_FragColor=vec4(mix(c*mix(vec3(1.),vec3(.09,.115,.28),night),mix(vec3(.68,.814,.926),vec3(.043,.062,.15),night),smoothstep(100.,245.,d)),1.);
  #include <colorspace_fragment>
  }`}))
+
+ if(frost){
+  sea.name='GlacierLake'
+  sea.receiveShadow=true
+ }
  sea.rotation.x=-pi/2;sea.position.y=-2.8;scene.add(sea)
-﻿ // The houses sit on a shared waterfront promenade. Each bay is recessed.
+﻿ if(frost)return (cam,t)=>{sky.rotation.y=1.4+t*.00065;sky.position.copy(cam.position)}
+
+ // The houses sit on a shared waterfront promenade. Each bay is recessed.
  const trim=0xfff0d4,navy=0x215575,slate=0x347fa1
  const bevel=new T.BoxGeometry(1,1,1,3,3,3)
  const attr=bevel.attributes.position,norm=bevel.attributes.normal

@@ -1,0 +1,9 @@
+﻿Frost Pine Lake
+Kenney — Nature Kit 2.1, tree_pineTall{A,B,C,D}_detailed.glb, rock_tall{A,C,D,G}.glb, plant_bushDetailed.glb
+https://kenney.nl/assets/nature-kit
+Creative Commons Zero 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Adapted as pine stands, shrubs and rocky outcrops with snow palette. Original archive distributed by Kenney.
+Race gate shared with Lighthouse Bay, generated via Tencent HY 3D.
+
+Clock tower, alpine chalet and cable cabin generated with Seedream and Tencent HY 3D 3.6. Optimized with retopTest.
