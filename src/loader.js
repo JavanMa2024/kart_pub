@@ -30,50 +30,80 @@
     return (bytes / 1048576).toFixed(1) + ' MB';
   }
 
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
   async function fetchAsset(entry, onProgress) {
-    const res = await fetch(entry.url, { cache: 'default' });
-    if (!res.ok) throw new Error(`资源加载失败 (${res.status}): ${entry.url}`);
+    let lastErr;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const res = await fetch(entry.url, { cache: 'default' });
+        if (!res.ok) throw new Error(`资源加载失败 (${res.status}): ${entry.url}`);
 
-    if (entry.type === 'json') {
-      const data = await res.json();
-      onProgress(entry.bytes);
-      return data;
-    }
+        if (entry.type === 'json') {
+          const data = await res.json();
+          onProgress(entry.bytes);
+          return data;
+        }
 
-    if (res.body && res.body.getReader) {
-      const reader = res.body.getReader();
-      const chunks = [];
-      let received = 0;
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        chunks.push(value);
-        received += value.byteLength;
-        onProgress(Math.min(received, entry.bytes));
+        if (res.body && res.body.getReader) {
+          const reader = res.body.getReader();
+          const chunks = [];
+          let received = 0;
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            received += value.byteLength;
+            onProgress(Math.min(received, entry.bytes));
+          }
+          const out = new Uint8Array(received);
+          let pos = 0;
+          for (const c of chunks) {
+            out.set(c, pos);
+            pos += c.byteLength;
+          }
+          onProgress(entry.bytes);
+          return out;
+        }
+
+        const buf = new Uint8Array(await res.arrayBuffer());
+        onProgress(entry.bytes);
+        return buf;
+      } catch (err) {
+        lastErr = err;
+        if (attempt < 3) await sleep(600 * attempt);
       }
-      const out = new Uint8Array(received);
-      let pos = 0;
-      for (const c of chunks) {
-        out.set(c, pos);
-        pos += c.byteLength;
-      }
-      onProgress(entry.bytes);
-      return out;
     }
-
-    const buf = new Uint8Array(await res.arrayBuffer());
-    onProgress(entry.bytes);
-    return buf;
+    throw lastErr;
   }
 
-  function loadScript(src) {
-    return new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = src;
-      s.onload = () => resolve();
-      s.onerror = () => reject(new Error('脚本加载失败: ' + src));
-      document.body.appendChild(s);
+  async function loadScript(src) {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        await new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = attempt === 1 ? src : `${src}?r=${attempt}`;
+          s.onload = () => resolve();
+          s.onerror = () => { s.remove(); reject(new Error('脚本加载失败: ' + src)); };
+          document.body.appendChild(s);
+        });
+        return;
+      } catch (err) {
+        if (attempt === 3) throw err;
+        await sleep(600 * attempt);
+      }
+    }
+  }
+
+  async function runPool(items, concurrency, worker) {
+    let idx = 0;
+    const runners = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+      while (idx < items.length) {
+        const current = items[idx++];
+        await worker(current);
+      }
     });
+    await Promise.all(runners);
   }
 
   async function boot() {
@@ -132,15 +162,13 @@
       }
 
       const results = {};
-      await Promise.all(
-        assetQueue.map(async (entry) => {
-          const data = await fetchAsset(entry, (n) => {
-            loadedMap.set(entry.key, n);
-            updateProgress(false);
-          });
-          results[entry.key] = data;
-        })
-      );
+      await runPool(assetQueue, 6, async (entry) => {
+        const data = await fetchAsset(entry, (n) => {
+          loadedMap.set(entry.key, n);
+          updateProgress(false);
+        });
+        results[entry.key] = data;
+      });
       updateProgress(true);
 
       setStatus(82, '正在准备灯光、材质与音效…', `${courseTitle} · 即将进入车库`);
